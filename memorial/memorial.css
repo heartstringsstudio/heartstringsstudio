@@ -58,7 +58,7 @@
   .mem-songs { grid-template-columns:1fr; gap:14px; margin:24px 0 26px; }
   .mem-songs .song { padding:8px; }
   .mem-songs .card-face { flex-direction:row; align-items:center; gap:14px; }
-  .mem-songs .song-image { flex:0 0 44%; aspect-ratio:16/10; }
+  .mem-songs .song-image { flex:0 0 44%; aspect-ratio:16/9; }
   .mem-songs .card-body p { display:none; }
   .mem-songs .song small { margin:0 0 6px; }
   .mem-songs .song h3 { margin:0; font-size:1.3rem; }
