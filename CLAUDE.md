@@ -141,8 +141,9 @@ same pass. The weekly song never goes in the hero.
   button text, so the name is added to the Messenger or text address only at
   the moment of the tap, and events carry fixed labels. `name_typed` says only
   that the box was used. A test guards this.
-- The prefill (`?text=` on m.me, `?&body=` on sms) needs a check on real
-  phones. If it fails on either, take the prefill out and keep the plain link.
+- The owner checked song playback and the Messenger prefill (`?text=` on m.me)
+  on a real phone before launch and both worked. If the prefill ever fails for
+  someone, take it out and keep the plain link.
 
 ### Files
 
