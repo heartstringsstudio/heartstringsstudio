@@ -145,6 +145,23 @@ same pass. The weekly song never goes in the hero.
   on a real phone before launch and both worked. If the prefill ever fails for
   someone, take it out and keep the plain link.
 
+### Pictures (added 27 December 2026)
+
+Made in Muse from prompts the owner approved; the originals are in the
+Studio Drive. There are only a few on purpose: the names carry the page, so
+don't add pictures to the hero, "Who's yours?", the reviews or the closing.
+
+- `what-you-get.webp` (`.got`): beside the $150 on wide screens, between the
+  steps and the price card on phones. Its ground is the page's gold, `#f4b73f`,
+  with faded edges, so it must be redone if that colour changes. The phone shows
+  a real keepsake-builder page and the sheet shows a chorus, both from the
+  owner's own song, "The Choice Is Mine". That page was built only for this
+  picture and isn't published. **Never put a client's keepsake in it.**
+- `memorial-dusk-wide.webp` and `memorial-dusk-tall.webp`: along the bottom of
+  the memorial section, faded into `--quiet` at the top. The tall one is for
+  phones, where extra bottom padding keeps the words above it.
+- `wall/jeffrey.webp` is a pizza shop scene, not their song cover.
+
 ### Files
 
 - `assets/`: `tim-hero.webp` (the portrait in About), `tim-face.webp` (the
@@ -192,6 +209,9 @@ speaks only to them. About 4.6 phone screens.
   The page is in `sitemap.xml`.
 - Leads from it carry `placement` `memorial_hero`, `memorial_closing` or
   `memorial_page`.
+- **The closing picture is a lit lantern on porch steps** (`memorial-lantern-wide.webp`,
+  and `-tall` for phones, where it sits below the words). The opening keeps the
+  dusk porch. `memorial.css` sets both, over `base.css`.
 - Its hours line ("I take calls every day, 8 to noon and 4 to 6 Eastern")
   has to change with the home page's when the owner's schedule changes.
 
