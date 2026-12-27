@@ -1,410 +1,227 @@
-const songs=[['_ac2GagSPEc','christmas','This week’s song','All of It Is Holy','A Christmas song for the whole messy, beautiful house: a plastic Santa on the porch rail, a one-armed shepherd on the shelf, a stocking hung for someone missing, and the baby in a borrowed barn who came down in the middle of it all. All of it is holy.','assets/all-of-it-is-holy-youtube.webp'],['WfZP6HJNLio','christmas','Christmas','When I Said Yes','A Christmas song from young Mary’s side of the story: a girl scared of the gossip, of the unknown, of a husband who is still a stranger, and of everything a baby will bring. She is afraid, and she says yes anyway.','assets/when-i-said-yes-youtube.webp'],['wpfhbtTZAwU','christmas','Christmas','Sing It Like It’s Christmas','A big, bright Christmas song for turning the season all the way up: the tree lit, the piano going, and everybody you love singing it like it’s Christmas.','assets/sing-it-like-its-christmas-youtube.webp'],['LlUvXsGjIzU','christmas','Christmas','Don’t Hurry, Christmas Morning','A classic, traditional Christmas song to welcome in the season: the fire lit, the tree aglow, two cups of cocoa on the table, and one wish for the morning to take its time.','assets/dont-hurry-christmas-morning-youtube.webp'],['JaRIMOaUTcE','kitchen','Thanksgiving','The Way You Made It','A Thanksgiving song for everyone cooking without someone this year: the recipe card gone soft along the fold, the old apron, one extra plate set anyway, and the minute the oven opens and it’s still you.','assets/the-way-you-made-it-youtube.webp'],['VUakKakOdMY','living','Living tribute','The Ones Who Stayed','A song for the ones who stayed: the porch light left on, the hand on a shoulder at dusk, and the love that kept the home place going while the world moved on.','assets/the-ones-who-stayed-youtube.webp'],['-e2ih0HQsik','military','Veterans Day','Heavy','A Veterans Day song for the ones who came home still carrying something nobody asks about — and for the buddy who calls at 2 a.m. and just says, “I know, man.”','assets/heavy-youtube.webp'],['6nAH7Mwp6UE','military','Veterans Day tribute','Grandpa’s Footlocker','A Veterans Day song for the grandpa who never talked about the war — a footlocker in the attic, a folded flag, and everything he never said himself.','assets/grandpas-footlocker-youtube.webp'],['hzpk-CxvldM','memorial','Memorial','Rest Now, Chief','A memorial for a fire chief who answered thirty-nine years of night calls — and the town and family now carrying him the rest of the way.','assets/rest-now-chief-youtube.webp'],['RTF8mwCbI48','living','Living tribute','I Never Had To Ask','A living tribute to the best friend who never had to be called — forty years of moving days, waiting rooms and showing up first.','assets/i-never-had-to-ask-youtube.webp'],['wel8YZL3RxE','living','Living tribute','You Still Knock','A living tribute to the one who keeps showing up — the everyday love behind a familiar knock at the door.','assets/you-still-knock-youtube.webp'],['a50GgjTQago','memorial','Memorial','I’m Still Here','A memorial song sung from the other side of goodbye — a gentle promise that the ones we love never really leave us.'],['scwM7dTLA1Q','memorial','Memorial','The Quiet After','A memorial song for the stillness that settles in after someone’s gone — and the love that keeps filling it.'],['934_133GQiI','living','Father’s Day','First Man','A Father’s Day song for every daughter whose first hero taught her what love should look like.'],['o2EaIok0q6E','military','First responder tribute','The Ones Who Run Toward Fire','For the ones who head in when everyone else is heading out — and the families who wait for them to come home.'],['ppbdNuOdGng','teacher','Community tribute','We Love You, Mrs. Gaynor','Decades of alumni memories honoring the woman who helped raise generations of Lincoln High Cougars.'],['iCzuyECSoFY','celebration','Celebration of life','She Left Us a Party','A celebration of Lenay, whose friends and coworkers gathered in Washington, D.C., and at Margaritaville in Florida to honor her life.','assets/lenay-youtube.jpg'],['NdHBikaJI0U','wedding','Wedding','You Still Walked Me Down','A daughter’s walk down the aisle, and the father who promised he’d be there for it — and was.','assets/you-still-walked-me-down-youtube.jpg'],['jmSfTesTUcw','military','Military tribute','Worth Every Mile','For the sacrifice, service, and homecoming — and the people who wait.'],['ky9qr3PdKr8','faith','Milestone','I Knew All the Words','Written from Tina’s own words: a lifetime in the church pew, every verse by heart — and the day love asked her to finally learn the song.','assets/i-knew-all-the-words-youtube.webp']];
-
-/* The cards play in place, the same way the Jukebox's cards do: the artwork is
-   the play button, the YouTube iframe is only injected on tap (no embed cost
-   for people who never press play), one song plays at a time, and Escape or
-   Close puts the card back. Falls back to a plain YouTube link when the player
-   can't load — rural connections drop these embeds more often than you'd
-   think. */
-const sceneFor=img=>['wedding','kitchen'].includes(img)?'wedding':img==='teacher'?'studio':'porch';
-let playing=null;
-
-/* A song keeps playing after its card scrolls away, so a small pill offers
-   the way back to it (and a stop button) until the card is on screen again. */
-const nowPlaying=document.createElement('div');
-nowPlaying.className='now-playing';
-nowPlaying.setAttribute('role','region');
-nowPlaying.setAttribute('aria-label','Now playing');
-nowPlaying.inert=true;
-nowPlaying.innerHTML='<span class="equalizer" aria-hidden="true"><span></span><span></span><span></span><span></span></span><button type="button" class="now-playing-back"><small>NOW PLAYING</small><b></b></button><button type="button" class="now-playing-stop" aria-label="Stop the song">✕</button>';
-document.body.append(nowPlaying);
-const nowPlayingTitle=nowPlaying.querySelector('b');
-function showNowPlaying(show){nowPlaying.classList.toggle('show',show);nowPlaying.inert=!show}
-nowPlaying.querySelector('.now-playing-back').addEventListener('click',()=>{
-  if(!playing)return;
-  playing.card.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});
-  const stop=playing.card.querySelector('.stop-btn');
-  if(stop)stop.focus({preventScroll:true});
-});
-nowPlaying.querySelector('.now-playing-stop').addEventListener('click',()=>stopSong());
-const playingObserver='IntersectionObserver' in window?new IntersectionObserver(([entry])=>showNowPlaying(!!playing&&!entry.isIntersecting),{threshold:.15}):null;
-
-function buildFace(song,featured=false){
-  const [id,img,type,title,desc,artwork]=song;
-  const thumbnail=artwork||`https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
-  const face=document.createElement('div');
-  face.className='card-face';
-  const thumb=document.createElement('button');
-  thumb.type='button';
-  thumb.className='song-image thumb-btn';
-  thumb.setAttribute('aria-label','Play “'+title+'”');
-  /* Gallery cards show a cover at a third of its size, so they ask for the
-     800px copy (tools/build-song-thumbs.py) and fall back to the full file.
-     The scene backdrop is only fetched if the artwork fails altogether: it
-     used to load behind every card, where nobody could see it. */
-  const small=artwork&&!featured?artwork.replace(/\.(webp|jpg)$/,'-800.$1'):'';
-  thumb.innerHTML=`<img src="${small||thumbnail}" alt="" loading="${featured?'eager':'lazy'}"><span class="play" aria-hidden="true">▶</span>`;
-  const art=thumb.querySelector('img');
-  art.addEventListener('error',()=>{
-    if(small&&art.getAttribute('src')===small){art.src=thumbnail;return;}
-    art.hidden=true;
-    if(!thumb.querySelector('.scene-thumb')){const scene=document.createElement('img');scene.className='scene-thumb';scene.src=`assets/${sceneFor(img)}.webp`;scene.alt='';thumb.prepend(scene);}
-  });
-  thumb.addEventListener('click',()=>startSong(face.closest('.song'),song));
-  const meta=document.createElement('div');
-  meta.className='card-body';
-  meta.innerHTML=`<small>${type}</small><h3>${title}</h3><p>${desc}</p>`;
-  if(featured){
-    const label=document.createElement('span');
-    label.className='weekly-play-label';
-    label.textContent='Play this week’s song';
-    label.setAttribute('aria-hidden','true');
-    thumb.append(label);
-    face.append(thumb);
-  }else{
-    face.append(thumb,meta);
-  }
-  return face;
-}
-
-function buildBar(song,minimal,onStop){
-  const bar=document.createElement('div');
-  bar.className='player-bar';
-  if(!minimal){
-    const eq=document.createElement('span');
-    eq.className='equalizer';
-    eq.setAttribute('aria-hidden','true');
-    eq.innerHTML='<span></span><span></span><span></span><span></span>';
-    const t=document.createElement('span');
-    t.className='player-title';
-    t.textContent=song[3];
-    bar.append(eq,t);
-  }
-  const stop=document.createElement('button');
-  stop.type='button';
-  stop.className='stop-btn';
-  stop.textContent='✕ Close';
-  stop.setAttribute('aria-label','Stop playing “'+song[3]+'”');
-  stop.addEventListener('click',()=>onStop?onStop():stopSong(true));
-  bar.append(stop);
-  return bar;
-}
-
-function buildFallback(song){
-  const panel=document.createElement('div');
-  panel.className='fallback-panel';
-  const msg=document.createElement('p');
-  msg.textContent='The player is having trouble loading right now.';
-  const link=document.createElement('a');
-  link.href='https://youtu.be/'+song[0];
-  link.target='_blank';
-  link.rel='noopener';
-  link.textContent='Open on YouTube →';
-  panel.append(msg,link);
-  return panel;
-}
-
-/* Fills a container with the player itself: the nocookie iframe plus its bar,
-   or the plain-link fallback when the visitor is offline. After seven seconds,
-   a slow embed gets a nonblocking YouTube link instead of being removed.
-   `stillOpen` prevents late help from appearing in an already closed player. */
-function fillPlayer(container,song,onStop,stillOpen){
-  if(!navigator.onLine){
-    container.append(buildFallback(song),buildBar(song,true,onStop));
-    return;
-  }
-  const frame=document.createElement('div');
-  frame.className='player-frame';
-  const iframe=document.createElement('iframe');
-  iframe.src='https://www.youtube-nocookie.com/embed/'+song[0]+'?autoplay=1&rel=0';
-  iframe.title='Now playing: '+song[3];
-  iframe.allow='autoplay; encrypted-media; picture-in-picture';
-  iframe.allowFullscreen=true;
-  iframe.loading='eager';
-  let loaded=false;
-  let loadingHelp=null;
-  iframe.addEventListener('load',()=>{
-    loaded=true;
-    if(loadingHelp)loadingHelp.remove();
-  });
-  setTimeout(()=>{
-    if(loaded||!stillOpen())return;
-    loadingHelp=buildFallback(song);
-    loadingHelp.classList.add('player-loading-help');
-    loadingHelp.querySelector('p').textContent='If the player is taking a while, you can also listen on YouTube.';
-    container.append(loadingHelp);
-  },7000);
-  frame.append(iframe);
-  container.append(frame,buildBar(song,false,onStop));
-}
-
-function startSong(card,song){
-  if(!card||(playing&&playing.card===card))return;
-  stopSong();
-  closeVideo();
-  if(typeof gtag==='function')gtag('event','song_play',{event_category:'engagement',event_label:song[3]});
-  const face=card.querySelector('.card-face');
-  if(face)face.remove();
-  const player=document.createElement('div');
-  player.className='player-face';
-  fillPlayer(player,song,null,()=>!!playing&&playing.card===card);
-  card.append(player);
-  card.classList.add('is-playing');
-  playing={card,song};
-  nowPlayingTitle.textContent=song[3];
-  if(playingObserver)playingObserver.observe(card);
-  const stop=player.querySelector('.stop-btn');
-  if(stop)stop.focus();
-}
-
-function stopSong(refocus){
-  if(!playing)return;
-  const {card,song}=playing;
-  playing=null;
-  if(playingObserver)playingObserver.unobserve(card);
-  showNowPlaying(false);
-  const player=card.querySelector('.player-face');
-  if(player)player.remove();
-  card.classList.remove('is-playing');
-  card.append(buildFace(song,card.classList.contains('weekly-player')));
-  if(refocus){
-    const thumb=card.querySelector('.thumb-btn');
-    if(thumb)thumb.focus();
-  }
-}
-
-// The first entry is the single source for the weekly spotlight.
-const weeklySong=songs[0];
-const weeklyPlayer=document.querySelector('#weekly-player');
-document.querySelector('#weekly-title').textContent=weeklySong[3];
-document.querySelector('#weekly-description').textContent=weeklySong[4];
-weeklyPlayer.append(buildFace(weeklySong,true));
-/* The gallery shows three songs, one each for the occasions people most
-   often come for (memorial, wedding, tribute). Every other song sits in the
-   "More songs" drawer under them, so the page stays short but nothing in the
-   ItemList is missing from it. The Jukebox is the full catalogue. */
-const featured=['hzpk-CxvldM','NdHBikaJI0U','RTF8mwCbI48'];
-const rest=songs.slice(1);
-const shown=featured.map(id=>rest.find(s=>s[0]===id)).filter(Boolean);
-const more=rest.filter(s=>!shown.includes(s));
-function fillGrid(grid,list){
-  for(const song of list){const card=document.createElement('article');card.className='song';card.append(buildFace(song));grid.append(card)}
-  /* Phones swipe a grid sideways; the counter says where you are and that
-     there is more. CSS hides it on wider screens, where the grid shows all. */
-  const cards=grid.children,count=document.createElement('p');
-  count.className='song-count';count.setAttribute('aria-hidden','true');
-  count.innerHTML='<span><b>1</b> of '+cards.length+'</span><span>Swipe for more →</span>';
-  grid.after(count);
-  const at=count.querySelector('b'),hint=count.lastChild;
-  let tick=0;
-  grid.addEventListener('scroll',()=>{cancelAnimationFrame(tick);tick=requestAnimationFrame(()=>{
-    const step=cards.length>1?cards[1].offsetLeft-cards[0].offsetLeft:1;
-    const end=grid.scrollLeft>=grid.scrollWidth-grid.clientWidth-2;
-    const i=end?cards.length-1:Math.min(cards.length-1,Math.round(grid.scrollLeft/step));
-    at.textContent=i+1;hint.textContent=i===cards.length-1?'← Swipe back':'Swipe for more →';
-  })},{passive:true});
-}
-fillGrid(document.querySelector('#songs'),shown);
-const drawer=document.querySelector('.all-songs');
-if(more.length){fillGrid(document.querySelector('#songs-more'),more);drawer.querySelector('summary').textContent=more.length+' more songs';}
-else drawer.hidden=true;
-addEventListener('keydown',e=>{if(e.key==='Escape')stopSong(true)});
-
-/* The WBOY segment and the hero's Tina's song button aren't song cards, so
-   their links open the same player in a lightbox instead. The anchors stay real youtube.com links — scripts-off,
-   old browsers, middle-clicks and ctrl-clicks all still reach the video — and
-   the click is upgraded in place: the nocookie iframe is only built once
-   someone asks for it, one video plays at a time, and Escape, the backdrop or
-   Close puts it away. */
-let videoModal=null;
-
-function closeVideo(){
-  if(videoModal)videoModal.close();
-}
-
-function openVideo(feature,opener){
-  stopSong();
-  closeVideo();
-  if(typeof gtag==='function')gtag('event','song_play',{event_category:'engagement',event_label:feature[3]});
-  const dialog=document.createElement('dialog');
-  dialog.className='video-modal';
-  dialog.setAttribute('aria-label','Now playing: '+feature[3]);
-  const body=document.createElement('div');
-  body.className='video-modal-body';
-  fillPlayer(body,feature,closeVideo,()=>videoModal===dialog);
-  dialog.append(body);
-  dialog.addEventListener('close',()=>{
-    if(videoModal===dialog)videoModal=null;
-    dialog.remove();
-    if(opener&&opener.isConnected)opener.focus();
-  });
-  /* Clicking the backdrop closes it; the iframe swallows its own clicks. */
-  dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
-  document.body.append(dialog);
-  videoModal=dialog;
-  dialog.showModal();
-  const stop=dialog.querySelector('.stop-btn');
-  if(stop)stop.focus();
-}
-
-if(typeof HTMLDialogElement==='function'&&HTMLDialogElement.prototype.showModal){
-  for(const link of document.querySelectorAll('a[data-video]')){
-    link.addEventListener('click',e=>{
-      if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button)return;
-      e.preventDefault();
-      const title=link.dataset.videoTitle||link.textContent.trim();
-      openVideo([link.dataset.video,'feature','As seen on',title,''],link);
-    });
-  }
-}
-
-const faq=[['How does it work?','Message me on Facebook, text or call 304-677-1113, or book a time for me to call you, whatever’s easiest. I answer myself, usually the same day. Just share your first name, the occasion and any date; the rest comes out in conversation. I write your lyrics, work with you on a round of revisions, and produce your custom song.'],['I don’t use Facebook. Is that all right?','Sure is. Text or call me at 304-677-1113, or book a time and I’ll call you. You’ll be talking to me either way.'],['How fast will I get my song?','Every song is ready in 48–72 hours, guaranteed. Memorial songs always receive 24-hour delivery at no extra charge. For other songs, rush delivery in 24 hours, guaranteed, is an additional $50. Mention your date when you reach out and I’ll confirm what’s possible.'],['How do I pay?','It’s $150 up front, once we’ve talked and you’re ready for me to start. You can pay by Venmo, Cash App, cash or check. If the finished song misses the mark, I start over from scratch.'],['Can I pick the style and approve the lyrics?','Absolutely. Choose the genre and feeling — romantic, funny, emotional, nostalgic, solemn, or whatever fits your story. You receive the lyrics first, with one round of revisions before production.'],['How do I share my song?','Send your keepsake page link by text or email: it’s a permanent home for your song, lyrics, and story. Your MP4 share video is ready to post on Facebook or play at a service, your lyric sheet prints for a frame or a program, and your album art works as a print or profile photo. The page isn’t publicly listed, but anyone with the link can view or share it.'],['What if the finished song misses the mark?','I start over from scratch. The remake guarantee is included in your custom song.']];
-/* In season, promo.js adds the gift certificate question second. It is not in the FAQPage JSON-LD: it comes down by itself on December 21. */
-const faqShown=faq.slice();if(window.HS_PROMO)faqShown.splice(1,0,window.HS_PROMO.giftFaq);
-for(const [q,a] of faqShown){const d=document.createElement('details');const s=document.createElement('summary');s.textContent=q;const p=document.createElement('p');p.textContent=a;d.append(s,p);document.querySelector('#questions').append(d)}
-
-const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
-const phoneLayout=matchMedia('(max-width:760px)');
-const animated=document.querySelectorAll('.statement,.section-head,.song:not(.weekly-player),.jukebox-invite,.keepsake-copy,.keepsake-stack article,.steps article,.price-card,.portrait,.about>div:last-child,.faq>div,.closing-content');
-animated.forEach((el,i)=>{el.classList.add('reveal');el.style.setProperty('--delay',`${(i%3)*110}ms`)});
-let revealObserver;
-function setupReveal(){if(revealObserver)revealObserver.disconnect();if(reduceMotion.matches){animated.forEach(el=>el.classList.add('seen'));return;}if(!('IntersectionObserver' in window))return;document.documentElement.classList.add('motion-ready');revealObserver=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('seen');revealObserver.unobserve(entry.target)}})},{threshold:.12});animated.forEach(el=>revealObserver.observe(el));}
-setupReveal();
-const story=document.querySelector('.home-story');const hero=document.querySelector('.hero');let scheduled=false;
-function updateScroll(){scheduled=false;if(reduceMotion.matches||phoneLayout.matches){story.style.setProperty('--journey',0);hero.style.setProperty('--hero-progress',0);return;}const r=story.getBoundingClientRect();const progress=Math.max(0,Math.min(1,-r.top/(story.offsetHeight-innerHeight||1)));story.style.setProperty('--journey',progress);const heroProgress=Math.min(1,Math.max(0,-hero.getBoundingClientRect().top/hero.offsetHeight));hero.style.setProperty('--hero-progress',heroProgress);}
-function onScroll(){if(!scheduled){scheduled=true;requestAnimationFrame(updateScroll)}}
-addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);updateScroll();
-reduceMotion.addEventListener('change',()=>{if(reduceMotion.matches){document.documentElement.classList.remove('motion-ready');animated.forEach(el=>el.classList.add('seen'));story.style.setProperty('--journey',0);hero.style.setProperty('--hero-progress',0)}else{setupReveal();updateScroll()}});
-
-/* Fireflies over the porch at dusk — built only when motion is welcome, and
-   only animating while the porch is on screen. */
-const porch=document.querySelector('.home-sticky');
-if(porch&&!reduceMotion.matches&&'IntersectionObserver' in window){
-  const flies=document.createElement('div');
-  flies.className='fireflies';
-  flies.setAttribute('aria-hidden','true');
-  const rand=(a,b)=>a+Math.random()*(b-a);
-  for(let i=0;i<14;i++){
-    const fly=document.createElement('i');
-    fly.style.cssText=`--x:${rand(38,97)}%;--y:${rand(35,92)}%;--s:${rand(2.5,5)}px;--dx:${rand(-60,60)}px;--dy:${rand(-45,25)}px;--d:${rand(7,14)}s;--g:${rand(2.5,5)}s;--delay:${-rand(0,10)}s;--o:${rand(.55,1)}`;
-    flies.append(fly);
-  }
-  porch.append(flies);
-  new IntersectionObserver(([entry])=>flies.classList.toggle('lit',entry.isIntersecting)).observe(porch);
-}
-
-/* On phones the header's Message me button is hidden, so a pinned bar (Message
-   me + Call me back) takes
-   over between the hero and the closing section (each has its own). */
-const mobileCta=document.querySelector('.mobile-cta');
-if(mobileCta&&'IntersectionObserver' in window){
-  const inView=new Set();
-  const ctaObserver=new IntersectionObserver(entries=>{
-    entries.forEach(entry=>entry.isIntersecting?inView.add(entry.target):inView.delete(entry.target));
-    mobileCta.classList.toggle('show',!inView.size);
-    mobileCta.inert=!!inView.size;
-  });
-  document.querySelectorAll('.hero,.closing,footer').forEach(el=>ctaObserver.observe(el));
-}
-
-phoneLayout.addEventListener('change',updateScroll);
-
-/* ENGAGEMENT TRACKING (scroll depth · section views · CTA clicks).
-   Restores the four GA4 events the pre-rebuild site sent. Silent no-op if
-   the analytics tag is blocked or absent. */
+/* Heartstrings Studio home page. Everything a visitor reads is in index.html;
+   this file only adds the in-page player, the name fitting, the "Who's yours?"
+   box, the pinned phone bar and the Analytics events. With scripts off, every
+   song is a plain YouTube link and every contact link still works. */
 (function () {
-  if (typeof gtag !== 'function') return;
-
-  /* How far down the page people get: 25 / 50 / 75 / 90 / 100%. */
-  const marks = [25, 50, 75, 90, 100];
-  const fired = {};
-  function scrollPct() {
-    const doc = document.documentElement;
-    const max = Math.max(document.body.scrollHeight, doc.scrollHeight) - innerHeight;
-    if (max <= 0) return 100;
-    return Math.min(100, Math.round((scrollY / max) * 100));
-  }
-  function checkScroll() {
-    const p = scrollPct();
-    marks.forEach(m => {
-      if (p < m || fired[m]) return;
-      fired[m] = true;
-      gtag('event', 'scroll_depth', { percent: m, event_category: 'engagement', event_label: m + '%', non_interaction: true });
-    });
-  }
-  let ticking = false;
-  addEventListener('scroll', () => {
-    if (ticking) return;
-    ticking = true;
-    requestAnimationFrame(() => { checkScroll(); ticking = false; });
-  }, { passive: true });
-  checkScroll();
-
-  /* Which sections actually get seen (50% in view). */
-  function sectionName(el) {
-    if (el.id) return el.id;
-    const eyebrow = el.querySelector('.eyebrow');
-    if (eyebrow && eyebrow.textContent.trim()) return eyebrow.textContent.trim().slice(0, 60);
-    const h = el.querySelector('h1, h2');
-    if (h && h.textContent.trim()) return h.textContent.trim().replace(/\s+/g, ' ').slice(0, 60);
-    return 'section';
-  }
-  if ('IntersectionObserver' in window) {
-    const seen = {};
-    /* "Seen" means half the section is on screen, or the section fills half
-       the screen. The second half matters: a section taller than two phone
-       screens (the price section was) can never be 50% visible, so it was
-       never counted. */
-    const steps = Array.from({ length: 21 }, (_, i) => i / 20);
-    const io = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (!entry.isIntersecting) return;
-        if (entry.intersectionRatio < .5 && entry.intersectionRect.height < innerHeight * .5) return;
-        const name = sectionName(entry.target);
-        if (seen[name]) return;
-        seen[name] = true;
-        gtag('event', 'section_view', { section: name, event_category: 'engagement', event_label: name, non_interaction: true });
-      });
-    }, { threshold: steps });
-    document.querySelectorAll('section').forEach(el => io.observe(el));
-  }
-
-  /* Contact taps. One tap = one channel event + one generate_lead, and
-     generate_lead is the only conversion: it says how they reached out
-     (method) and which button they used (placement). */
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const phone = matchMedia('(max-width: 860px)');
+  const track = (name, data) => { if (typeof gtag === 'function') gtag('event', name, data); };
   const placementOf = el =>
-    el.closest('.mobile-cta') ? 'sticky'
-    : el.closest('.promo') ? 'promo_ribbon'
-    : el.closest('header') ? 'header'
+    el.closest('.pin') ? 'sticky'
     : el.closest('.hero') ? 'hero'
-    : el.closest('.price-card') ? 'pricing'
-    : el.closest('.callback') ? 'callback_section'
-    : el.closest('.closing') ? 'closing'
+    : el.closest('.week') ? 'weekly'
+    : el.closest('.row') ? 'wall'
+    : el.closest('.you') ? 'whos_yours'
+    : el.closest('.words') ? 'reviews'
+    : el.closest('.bill') ? 'pricing'
+    : el.closest('.quiet') ? 'memorial_band'
+    : el.closest('.tim') ? 'about'
+    : el.closest('.faq') ? 'faq'
+    : el.closest('.close') ? 'closing'
     : el.closest('footer') ? 'footer'
     : 'other';
+
+  /* ---------- Songs ----------
+     Every .play is a real YouTube link inside a .song that also holds an .art.
+     A tap swaps the .art for a player, one at a time; nothing loads until
+     then. Add data-file="assets/songs/tina.mp3" to a link and it plays that
+     file instead, with YouTube as the fallback if the file won't load. */
+  let now = null;
+
+  function stop(refocus) {
+    if (!now) return;
+    const { song, art, face, btn, label } = now;
+    now = null;
+    art.replaceChildren(...face);
+    song.classList.remove('is-playing');
+    btn.textContent = label;
+    btn.removeAttribute('aria-label');
+    if (refocus) btn.focus({ preventScroll: true });
+  }
+
+  function youtube(id, title) {
+    const frame = document.createElement('iframe');
+    frame.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0&playsinline=1';
+    frame.title = 'Now playing: ' + title;
+    frame.allow = 'autoplay; encrypted-media; picture-in-picture';
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    frame.allowFullscreen = true;
+    return frame;
+  }
+
+  function audio(file, id, title) {
+    const el = document.createElement('audio');
+    el.controls = true;
+    el.src = file;
+    el.setAttribute('aria-label', title);
+    let counted = false;
+    el.addEventListener('timeupdate', () => {
+      if (counted || el.currentTime < 30) return;
+      counted = true;
+      track('song_30s', { event_category: 'engagement', event_label: title });
+    });
+    el.addEventListener('error', () => { if (el.isConnected) el.replaceWith(youtube(id, title)); });
+    el.play().catch(() => {});
+    return el;
+  }
+
+  function play(btn) {
+    const song = btn.closest('.song');
+    const mine = now && now.btn === btn;
+    stop();
+    if (mine) return;
+    const art = song.querySelector('.art');
+    const title = btn.dataset.title;
+    const id = new URL(btn.href).searchParams.get('v');
+    now = { song, art, btn, face: [...art.childNodes], label: btn.textContent };
+    const bar = document.createElement('p');
+    bar.className = 'bar';
+    const name = document.createElement('span');
+    name.textContent = title;
+    const out = document.createElement('a');
+    out.href = 'https://youtu.be/' + id;
+    out.target = '_blank';
+    out.rel = 'noopener';
+    out.textContent = 'Open on YouTube';
+    bar.append(name, out);
+    art.replaceChildren(btn.dataset.file ? audio(btn.dataset.file, id, title) : youtube(id, title), bar);
+    song.classList.add('is-playing');
+    btn.textContent = 'Stop';
+    btn.setAttribute('aria-label', 'Stop “' + title + '”');
+    track('song_play', { event_category: 'engagement', event_label: title, placement: placementOf(btn) });
+    const r = art.getBoundingClientRect();
+    if (r.top < 0 || r.bottom > innerHeight) art.scrollIntoView({ block: 'center', behavior: calm.matches ? 'auto' : 'smooth' });
+  }
+
+  for (const btn of $$('.play')) {
+    btn.setAttribute('role', 'button');
+    btn.addEventListener('click', e => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button || !navigator.onLine) return;
+      e.preventDefault();
+      play(btn);
+    });
+    btn.addEventListener('keydown', e => { if (e.key === ' ') { e.preventDefault(); btn.click(); } });
+  }
+  addEventListener('keydown', e => { if (e.key === 'Escape') stop(true); });
+
+  /* ---------- Names as wide as the page ----------
+     Measures each name and sizes it to its column, however long it is, so
+     adding a person is just adding a section. */
+  function fit(el) {
+    const box = el.closest('.fit').clientWidth;
+    if (!box) return;
+    el.style.setProperty('--k', 10);
+    const cap = phone.matches ? 46 : el.closest('#tina') ? 25 : 30;
+    el.style.setProperty('--k', Math.min(cap, 10 * box / el.getBoundingClientRect().width * .985).toFixed(2));
+  }
+  const names = $$('.name');
+  const fitAll = () => names.forEach(fit);
+
+  /* ---------- Who's yours? ----------
+     The name goes into the visitor's own message and nowhere else: not into
+     the links (Analytics can read those), not into any event. */
+  const field = document.getElementById('nm');
+  const last = document.getElementById('last');
+  const pen = document.createElement('canvas').getContext('2d');
+  let started = false;
+
+  function fitField() {
+    field.style.fontSize = '';
+    if (!field.value) return;
+    pen.font = '900 100px Besley';
+    const width = pen.measureText(field.value.toUpperCase()).width;
+    const most = parseFloat(getComputedStyle(field).fontSize);
+    field.style.fontSize = Math.min(most, field.clientWidth / width * 100) + 'px';
+  }
+  const who = () => field.value.trim();
+  function named() {
+    const name = who() || 'them';
+    last.textContent = name;
+    fit(last);
+    fitField();
+    $$('[data-about]').forEach(a => { a.textContent = 'Message me about ' + name; });
+  }
+  field.addEventListener('input', () => {
+    named();
+    if (!started && who()) { started = true; track('name_typed', { event_category: 'engagement' }); }
+  });
+
+  document.fonts.ready.then(() => { fitAll(); if (field.value) named(); });
+  let wait;
+  let width = innerWidth;
+  addEventListener('resize', () => {
+    if (innerWidth === width) return;
+    width = innerWidth;
+    clearTimeout(wait);
+    wait = setTimeout(() => { fitAll(); fitField(); }, 120);
+  });
+
+  /* ---------- Contact taps ----------
+     One tap is one channel event plus one generate_lead, the only conversion.
+     Then the message is started for them, at the last moment, so the typed
+     name is never sitting in a link. */
+  const LABEL = { messenger: 'Message me', callback: 'Pick a time', sms: 'Text me', tel: 'Call', email: 'Email me' };
   addEventListener('click', e => {
-    const el = e.target.closest('a, button');
-    if (!el) return;
-    const txt = (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 50);
-    const href = el.getAttribute('href') || '';
-    const placement = placementOf(el);
-    const lead = method => gtag('event', 'generate_lead', { event_category: 'conversion', event_label: txt, method, placement });
-    if (href.startsWith('https://m.me/')) {
-      gtag('event', 'messenger_click', { event_category: 'engagement', event_label: txt, placement });
-      lead('messenger');
-    } else if (href.startsWith('https://calendar.app.google/')) {
-      gtag('event', 'callback_click', { event_category: 'engagement', event_label: txt, placement });
-      lead('callback');
-    } else if (href.startsWith('sms:')) {
-      gtag('event', 'sms_click', { event_category: 'engagement', event_label: txt, placement });
-      lead('sms');
-    } else if (href.startsWith('tel:')) {
-      gtag('event', 'tel_click', { event_category: 'engagement', event_label: txt, placement });
-      lead('tel');
-    } else if (href.startsWith('mailto:')) {
-      lead('email');
-    } else if (href.includes('/jukebox/')) {
-      gtag('event', 'cta_click', { cta: 'hear_songs', event_category: 'engagement', event_label: txt });
+    const a = e.target.closest('a');
+    if (!a) return;
+    const href = a.getAttribute('href');
+    const method = href.startsWith('https://m.me/') ? 'messenger'
+      : href.startsWith('https://calendar.app.google/') ? 'callback'
+      : href.startsWith('sms:') ? 'sms'
+      : href.startsWith('tel:') ? 'tel'
+      : href.startsWith('mailto:') ? 'email' : '';
+    const placement = placementOf(a);
+    if (!method) {
+      if (href.includes('/jukebox/')) track('cta_click', { cta: 'hear_songs', event_category: 'engagement', event_label: 'Jukebox', placement });
+      return;
     }
-  }, true);
+    if (method !== 'email') track(method + '_click', { event_category: 'engagement', event_label: LABEL[method], placement });
+    track('generate_lead', { event_category: 'conversion', event_label: LABEL[method], method, placement });
+
+    if ((method !== 'messenger' && method !== 'sms') || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
+    const name = who();
+    const text = encodeURIComponent('Hi Tim, I’d like to talk about a song' + (name ? ' for ' + name : '') + '.');
+    e.preventDefault();
+    location.href = method === 'messenger' ? href + '?text=' + text : href + '?&body=' + text;
+  });
+
+  /* ---------- Pinned phone bar, section views, scroll depth ---------- */
+  if ('IntersectionObserver' in window) {
+    const bar = document.querySelector('.pin');
+    const near = new Set();
+    const watch = new IntersectionObserver(entries => {
+      entries.forEach(e => e.isIntersecting ? near.add(e.target) : near.delete(e.target));
+      bar.classList.toggle('show', !near.size);
+      bar.inert = !!near.size;
+    });
+    $$('[data-nopin], footer').forEach(el => watch.observe(el));
+
+    /* Seen means half the section is on screen, or it fills half the screen. */
+    const seen = new Set();
+    const views = new IntersectionObserver(entries => entries.forEach(e => {
+      if (!e.isIntersecting || seen.has(e.target)) return;
+      if (e.intersectionRatio < .5 && e.intersectionRect.height < innerHeight * .5) return;
+      seen.add(e.target);
+      const section = e.target.id || 'hero';
+      track('section_view', { section, event_category: 'engagement', event_label: section, non_interaction: true });
+    }), { threshold: Array.from({ length: 21 }, (_, i) => i / 20) });
+    $$('section').forEach(el => views.observe(el));
+  }
+
+  const marks = [25, 50, 75, 90, 100];
+  function depth() {
+    const most = document.documentElement.scrollHeight - innerHeight;
+    const at = most > 0 ? Math.min(100, Math.round(scrollY / most * 100)) : 100;
+    while (marks.length && at >= marks[0]) {
+      const percent = marks.shift();
+      track('scroll_depth', { percent, event_category: 'engagement', event_label: percent + '%', non_interaction: true });
+    }
+  }
+  let tick = false;
+  addEventListener('scroll', () => {
+    if (tick) return;
+    tick = true;
+    requestAnimationFrame(() => { tick = false; depth(); });
+  }, { passive: true });
 })();

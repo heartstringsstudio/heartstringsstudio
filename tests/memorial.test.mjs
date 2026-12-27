@@ -56,9 +56,6 @@ test('the song cards are real links that play in place', () => {
   const cards = [...body.matchAll(/<a class="song-image thumb-btn" href="https:\/\/youtu\.be\/([\w-]{11})"[^>]*data-video="([\w-]{11})"/g)];
   assert.equal(cards.length, 3);
   for (const [, href, data] of cards) assert.equal(href, data);
-  /* Every song shown here is one the main page lists too. */
-  const main = read('script.js');
-  for (const [, id] of cards) assert.ok(main.includes(`['${id}',`), `${id} is not in the main songs array`);
   assert.ok(js.includes('youtube-nocookie.com/embed/'));
   assert.ok(!/<iframe/.test(html), 'no iframe until someone presses play');
   for (const img of body.matchAll(/<img src="\.\.\/(assets\/[^"?]+)/g)) {
@@ -66,9 +63,9 @@ test('the song cards are real links that play in place', () => {
   }
 });
 
-test('the memorial page shares the stylesheet version, analytics and metadata', () => {
-  const version = home.match(/href="style\.css\?v=([^"]+)"/)[1];
-  assert.ok(html.includes(`href="../style.css?v=${version}"`), 'memorial/index.html must carry the same style.css ?v= as index.html');
+test('the memorial page carries its own stylesheet, analytics and metadata', () => {
+  assert.match(html, /<link rel="stylesheet" href="base\.css\?v=[^"]+">/);
+  assert.ok(!html.includes('../style.css'), 'the home page stylesheet is a different design');
   assert.ok(html.includes("gtag('config', 'G-TB4NQVQ8VZ')"));
   for (const event of ['generate_lead', 'messenger_click', 'callback_click', 'sms_click', 'tel_click', 'song_play']) {
     assert.ok(js.includes(`'${event}'`), `missing ${event}`);
@@ -77,5 +74,5 @@ test('the memorial page shares the stylesheet version, analytics and metadata', 
   assert.match(html, /<meta property="og:image" content="[^"]*assets\/share-card\.jpg/);
   assert.ok(read('sitemap.xml').includes('https://heartstringswv.com/memorial/'));
   /* The main page's memorial band leads here. */
-  assert.match(home, /<a class="text-link" href="memorial\/">More about memorial songs/);
+  assert.match(home, /<a class="last" href="memorial\/">more about memorial songs/);
 });

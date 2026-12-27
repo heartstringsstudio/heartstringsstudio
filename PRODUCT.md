@@ -44,9 +44,9 @@ keepsake page. Memorial songs always get free 24-hour delivery.
   Any copy that prices the rush must say memorial songs are always delivered
   in 24 hours at no extra cost.
 - If the finished song misses the mark, Tim starts over from scratch.
-- Songs play in place using an on-demand `youtube-nocookie` player. Keep the
-  offline and slow-load fallbacks.
-- Song and FAQ copy is rendered by `script.js` and mirrored in the JSON-LD;
+- Songs play in place using an on-demand `youtube-nocookie` player, or an MP3
+  once one is supplied. Keep the "Open on YouTube" way out.
+- Everything a visitor reads is in `index.html` and mirrored in the JSON-LD;
   the two must change together.
 - **CLAUDE.md is the binding operating manual for this repo.** Read it before
   any design or code change; it overrides Impeccable defaults wherever they
@@ -56,18 +56,17 @@ keepsake page. Memorial songs always get free 24-hour delivery.
 These are binding constraints set by the owner. Preserve them; do not
 reinterpret or expand them:
 
-- **Palette:** the warm walnut/amber system, with `--bg:#271c16` and
-  `--accent:#f0b86f` on the dark ground. The satellite pages use the cream
-  light-ground half of the system documented in CLAUDE.md.
-- **Type:** Libre Caslon Display (one weight, 400, no italic; upright
-  headings only), DM Sans for body text, and Georgia for italics and serif
-  running text.
+- **Home page design:** "Somebody's Name" (chosen December 2026). Real
+  people's names as wide as the page, one colour pair per person, one typeface
+  (Besley), almost no motion. See CLAUDE.md for the palette and rules.
+- **Memorial, 404 and keepsake pages** still use the walnut/amber system with
+  Libre Caslon Display, DM Sans and Georgia. Delivered keepsakes never change.
 - **Cache busting:** bump the `?v=` on the `style.css` link (and on any logo
   URL) whenever that file changes.
 - **Commission CTAs:** every commission button is "Message me"
-  (`https://m.me/61584734289007`), with tappable text and call links directly
-  under it. "Book a callback" (the Google Calendar appointment page) is the
-  outlined second button. The jukebox button is the only other button. Copy is first person
+  (`https://m.me/61584734289007`), with tappable text and call links
+  beside it. A callback (the Google Calendar appointment page) is a link, not
+  a button. Copy is first person
   ("I", "me"), never "Tim" or "we".
 - **Voice:** warm, reflective and Appalachian-rooted. Plainspoken and never
   salesy. Tender with memorial families.
@@ -75,11 +74,11 @@ reinterpret or expand them:
   four synced files. See "The studio mark" in CLAUDE.md.
 
 ## Evidence on Hand
-- Three real testimonials: Jane H., Dolores B. and Susan H. Never invent more,
-  and keep the JSON-LD review count in step with them.
-- "111 stories turned into songs" (the count-up in the proof bar).
+- Five real testimonials: Tina M., Madison & Matthew R., Jane H., Susan H. and
+  Dolores B. Never invent more, and keep the JSON-LD in step with them.
+- "More than 100 songs."
 - A WBOY "304 Today" TV segment featuring Tim.
-- Real songs on YouTube, listed in the `songs` array in `script.js`.
+- Real songs on YouTube: the wall on the home page, and the jukebox.
 - Photography: `assets/studio.webp`, `porch.webp`, `wedding.webp` and the
   `tim.jpeg` portrait.
 - No press quotes, awards, ratings platforms or upload dates are on hand. Do
@@ -98,5 +97,5 @@ reinterpret or expand them:
 ## Accessibility & Inclusion
 WCAG 2.2 AA. The audience skews older, so keep body text comfortably large and
 contrast high. Everything already in place must survive future changes:
-honoring `prefers-reduced-motion`, the pause control on the rotating reviews
-(2.2.2), and the walnut focus rings on cream pages.
+honoring `prefers-reduced-motion`, 16px minimum text on the home page, and the
+walnut focus rings on cream pages.

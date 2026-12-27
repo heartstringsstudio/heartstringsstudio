@@ -1,14 +1,11 @@
 #!/usr/bin/env python3
-"""Cut the 800px gallery copy of every song cover in assets/.
+"""Cut the 800px copy of every song cover in assets/.
 
-The weekly spotlight shows a cover at full size (1280x720). Gallery cards
-show the same cover at a third of that, so script.js asks for
-`<name>-800.<ext>` there and falls back to the full file if it is missing.
-Run this after adding or replacing a cover:
+The weekly row on the home page and the memorial page's cards show a cover
+small, so they point at `<name>-800.<ext>`. Run this after adding or
+replacing a cover:
 
     python3 tools/build-song-thumbs.py
-
-tests/seo.test.mjs fails if a cover named in `songs` has no 800px copy.
 """
 import pathlib
 from PIL import Image
