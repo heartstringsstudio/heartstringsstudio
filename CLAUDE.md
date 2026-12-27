@@ -42,54 +42,115 @@
   `tests/seo.test.mjs`, the site's structured data, analytics wiring, and the
   commission CTA rules below.
 - **Bump the `?v=` on the `style.css` link whenever you change `style.css`.**
-  The tag reads `<link rel="stylesheet" href="style.css?v=42-hero-song">`; returning
+  The tag reads `<link rel="stylesheet" href="style.css?v=50-somebodys-name">`; returning
   visitors cache that exact URL, so a CSS-only change under an unchanged query
   string never reaches them — not even on a hard refresh, since phone browsers
   reload the HTML but reuse cached subresources. This bit the mobile hero
   eyebrow fix (`#113`), which looked broken on the live site until `#114` bumped
   the number. Use a short descriptive suffix, e.g. `?v=5-pricing`.
-  **`memorial/index.html` loads the same stylesheet and must carry the same
-  `?v=`**; `tests/memorial.test.mjs` fails if the two differ. Bump
-  `script.js?v=` the same way whenever `script.js` changes.
+  Bump `script.js?v=`, and the memorial page's `base.css?v=` and
+  `memorial.css?v=`, the same way whenever those files change.
 
-## How the page is put together
+## The home page: "Somebody's Name" (December 2026)
 
-The site was rebuilt from scratch in September 2026 and no longer resembles the
-older single-file version:
+The owner chose this design on 27 December 2026 from three directions. It
+replaced the walnut/amber home page completely. **The idea: a wall of real
+people, each one a name as wide as the page, then "Who's yours?"** Everything
+else stays plain so the names carry it. To go back, revert its merge; the last
+version of the old design is commit `14a59b1`.
 
-- `index.html` — minified markup, roughly one section per line. Head is expanded
-  and readable; leave it that way.
-- `style.css` — the warm walnut/amber system (`--bg:#271c16`, `--accent:#f0b86f`),
-  DM Sans body + Libre Caslon Display headings. The earlier "Candlelight"
-  palette, Cormorant Garamond and Mulish are all gone. Note there are **two**
-  `@media (max-width:760px)` blocks; the appended one at the bottom of the file
-  wins, so put phone fixes there.
-- **Colour tokens** live in `:root` at the top of `style.css`. Use the name,
-  not the hex, for any colour that already has one; add a token only when a
-  new colour is used in more than one place with the same role.
+- `index.html` holds **everything a visitor reads**: songs, questions, prices.
+  With scripts off, songs are plain YouTube links and every contact link works.
+- `script.js` only adds the in-page player, the name fitting, the "Who's
+  yours?" box, the pinned phone bar and the Analytics events.
+- `style.css` is this page's alone. The memorial page still wears the older
+  walnut/amber look from its own `memorial/base.css`.
+- **One typeface, Besley**, served from `assets/fonts/` (its licence sits
+  beside it). No Google Fonts request. Nothing is set below 16px; a test
+  checks it.
+- **Colour belongs to people.** Page tokens are in `:root`: oxblood `#64161b`,
+  gold `#f4b73f`, bone `#fbf5e8`, ink `#1d1310`, and quiet green `#10201d` for
+  the memorial section only. Each person's pair is set on their own section as
+  `--bg` / `--fg`: Tina gold and oxblood, Chief `#17453a` / `#bfe0c4`, Jeffrey
+  & Nadalee `#f7dcc6` / `#64161b`, Lenay `#4b1c3f` / `#ffc9a3`, Eddie Wayne
+  `#1d3a5c` / `#ffd98a`. Check any new pair for 4.5:1 contrast.
+- **One piece of motion:** a name slides into line as it arrives. It stands
+  down under `prefers-reduced-motion`. Don't add more.
+- **Cut on purpose:** eyebrow labels, the header button, the porch statement,
+  fireflies, the drawer of other songs (the jukebox does that), stars with no
+  source, and the separate callback section.
 
-  | Token | Value | Role |
-  |---|---|---|
-  | `--bg` / `--panel` | `#271c16` / `#382920` | Dark ground, raised panel |
-  | `--ink` / `--muted` / `--ink-soft` | `#fff1dc` / `#d6bfa6` / `#efd6b5` | Text on the dark ground |
-  | `--accent` / `--accent-glow` | `#f0b86f` / `#f0b86f99` | Amber accent and its glow |
-  | `--line` | `#e3b78640` | Rules on the dark ground |
-  | `--button` / `--button-edge` | `#edb268` / `#956536` | Amber button and its 3D edge |
-  | `--walnut` / `--walnut-edge` | `#774826` / `#4a2e17` | Walnut button on cream (price card) |
-  | `--cream-ink` / `--cream-muted` / `--cream-accent` | `#382719` / `#746149` / `#96602d` | Text, secondary text and accent/focus on cream |
-  | `--card` / `--card-edge` | `#fff3dc` / `#baa27d` | Song card face and offset shadow |
-  | `--price-edge` | `#b48c5f` | Price card offset shadow |
-  | `--pill-line` / `--cream-line` | `#ac805655` / `#795b3544` | Occasion pill border, rules on cream |
-| `--cranberry` / `--cranberry-deep` / `--cranberry-wash` | `#6b1d22` / `#4a1217` / `#f8e1da` | Seasonal sale only: ribbon ground, sale chips and badge, price-note tint |
-- `script.js` — holds the page's content as arrays and renders it at load:
-  `songs`, `faq`. It also carries the scroll/reveal motion, the
-  song-card player, and the GA event tracking.
-- `assets/` — `tim-hero.webp` (hero portrait), `studio.webp`, `porch.webp`,
-  `wedding.webp`, `tim.jpeg` (the source of the hero cut),
-  `logo.png`. The root `logo.png` and `favicon.png` are still used by
-  `404.html` and `keepsake-builder.html`, so don't delete them. The header
-  mark on this page is `favicon.png` too (256px, a third the weight of the
-  512px `assets/logo.png`, which now only serves as the tab icon).
+### Order, and the job of each section
+
+`tests/seo.test.mjs` pins it.
+
+1. Hero: what I do, the price, Message me. On a phone Tina's play button is on
+   the first screen; keep it there.
+2. The wall (`#listen`): five people and their songs
+3. New this week (`#weekly-song`): one slim row
+4. "Who's yours?" (`#yours`): turns the feeling into a started message
+5. What people said (`#reviews`), one quote big, plus the WBOY segment
+6. $150 and what happens after you message me (`#process`, card `#pricing`)
+7. Memorials (`#memorial`): the page goes quiet
+8. Tim (`#meet-tim`)
+9. Straight answers (`#faq`), six questions
+10. Closing (`#closing`), with the callback line (`#callback`)
+
+Keep the ids `listen`, `weekly-song`, `memorial`, `process`, `pricing`,
+`callback`, `meet-tim` and `faq`: posts, search and the jukebox link to them.
+
+### Changing the weekly song
+
+Edit only what sits between `<!-- WEEKLY SONG.` and `<!-- END WEEKLY SONG -->`
+in `index.html`: the picture, the title (twice: visible and `data-title`), the
+sentence and the YouTube link. It is deliberately not in the search data, so
+nothing else changes. New cover: put the 1280×720 WebP in `assets/` as
+`<name>-youtube.webp`, run `python3 tools/build-song-thumbs.py`, and point the
+picture at the `-800` copy. Update the jukebox's `songs.json` spotlight in the
+same pass. The weekly song never goes in the hero.
+
+### Adding or changing a person on the wall
+
+- Copy a whole `<section class="row song">`. Change the id, the colours, the
+  name, the line, the title, the picture, the link and `data-title`. The name
+  sizes itself; `--k` is only a first guess that stops the page jumping (put
+  roughly what the browser settles on).
+- Pictures are 400×400 WebP in `assets/wall/`. Crop so no lettering is cut.
+- Update the matching `ItemList` entry in the head; a test compares them.
+- **Real clients only, and only with the family's yes.** On 27 December 2026
+  the owner confirmed approval for every song in use, his own included. Ask
+  again for anyone new. The design needs at least four names.
+
+### How songs play
+
+- Every `.play` is a real YouTube link inside a `.song` that also holds an
+  `.art`. A tap swaps the `.art` for the `youtube-nocookie` player, one at a
+  time, with an "Open on YouTube" link always under it. Escape or Stop puts it
+  back. Nothing from YouTube loads until a tap. The WBOY segment and my own
+  song use the same mechanism.
+- **MP3s are ready to switch on.** Add `data-file="assets/songs/tina.mp3"` to a
+  `.play` link and it plays that file, falling back to YouTube if the file
+  won't load. It also turns on the `song_30s` event. The files haven't been
+  supplied yet. YouTube shows an "AI" label on some players; files avoid it.
+
+### The name box
+
+- What someone types shows at full size, fills the closing headline, and starts
+  their message: "Hi Tim, I’d like to talk about a song for Dad."
+- **The name must never reach Analytics.** Google's tag can read links and
+  button text, so the name is added to the Messenger or text address only at
+  the moment of the tap, and events carry fixed labels. `name_typed` says only
+  that the box was used. A test guards this.
+- The prefill (`?text=` on m.me, `?&body=` on sms) needs a check on real
+  phones. If it fails on either, take the prefill out and keep the plain link.
+
+### Files
+
+- `assets/`: `tim-hero.webp` (the portrait in About), `tim-face.webp` (the
+  small round one at the top), `tim.jpeg` (the source of both), `studio.webp`
+  (second share image and search data), `porch.webp` (memorial page, and the
+  jukebox loads it by address), `logo.png`. The root `logo.png` and `favicon.png` are still used by
+  `404.html` and `keepsake-builder.html`, so don't delete them. `assets/logo.png` is the tab icon.
   `assets/share-card.jpg` is the 1200×630 JPEG fallback share image for
   scrapers that won't read the WebP. `banner.jpeg` no longer serves this page
   at all, but **don't delete it and don't resize it** — it is still the
@@ -100,56 +161,19 @@ older single-file version:
   `timphoto-new.jpeg` and
   `timphoto-avatar.jpg` are unused.
 
-## Page order (November 2026: 14 phone screens down to under 9)
-
-The audit found almost nobody reached the price, which sat nine phone
-screens down. The page is now ordered for someone deciding in seconds on a
-phone, and `tests/seo.test.mjs` pins the order:
-
-1. Hero: "Who would you give a song to?" as the headline, Tim's real
-   portrait, price line, two buttons (Play Tina's song, Message me about
-   them), then "Or text me · call", proof line
-2. This week's song (`#weekly-song`)
-3. Three more songs (`#listen`) plus the "N more songs" drawer
-4. Memorial band (`#memorial`): the 24-hour promise and a Message me button
-5. Reviews, all five visible
-6. Porch statement (`#heart`): **desktop only**, hidden at 760px and below
-7. How it works + price in one section (`#process`; the price card is
-   `#pricing`). The price card is no longer tilted
-8. Book a callback (`#callback`)
-9. About (`#meet-tim`), FAQ (`#faq`, seven questions), closing, footer
-
-Things that were cut on purpose; don't add them back without the owner
-asking: the Keepsake section (photo plus three tilted cards; its content is
-the price card's list), the dark jukebox invite block (the jukebox is one
-text link in the gallery head), the pricing column's own headline and its
-"A little less to carry" memorial note (now the memorial band), and the FAQ
-entries on gifting and one-of-a-kind. On phones the gallery cards drop their
-descriptions and the About pull quote is hidden.
-
-**The 24-hour figure appears in two places in the page body and no others:**
-the memorial band (free, always) and the price card's rush add-on (paid,
-with the memorial exception beside it). A test checks it.
-
-Before adding a section, measure: the phone page is about 8.5 screens at
-390 × 844. Anything new should replace something.
-
-- **Gallery and drawer.** `featured` in `script.js` holds three YouTube ids,
-  one each for memorial, wedding and tribute; those render as cards in
-  `#songs`. Every other entry in `songs` (except the first, the weekly song)
-  renders inside `<details class="all-songs">` in `#songs-more`, so the
-  `ItemList` never describes a song that isn't on the page. If a featured
-  song is removed from `songs`, or becomes the weekly song, it simply drops
-  out of the three; pick a replacement id.
-
 ## The memorial page (`memorial/`, November 2026)
+
+**It still has the November look** (walnut/amber, Libre Caslon Display, DM
+Sans) while the home page has moved on. Bringing it into the new design, more
+quietly, is the next planned phase.
 
 `https://heartstringswv.com/memorial/` is the
 page to link from memorial posts: a grieving visitor lands on something that
 speaks only to them. About 4.6 phone screens.
 
 - **Files:** `memorial/index.html`, `memorial/memorial.css` (only what is the
-  page's own; everything else comes from `../style.css`), and
+  page's own), `memorial/base.css` (the previous home page stylesheet, kept
+  whole so this page looks the same until it gets its own redesign), and
   `memorial/memorial.js` (the in-place player and the contact tracking).
   `script.js` is not loaded there; it is tied to the home page's markup.
 - **Order:** quiet type-only opening ("A song for someone you love and
@@ -161,216 +185,39 @@ speaks only to them. About 4.6 phone screens.
   Book a callback as the outlined button. **No pinned bar** and no extra
   motion, on purpose: the page is short and the tone is quiet.
 - **Songs** are three real `youtu.be` links (so they work with scripts off)
-  that `memorial.js` upgrades to the in-place nocookie player. Each must also
-  be in the home page's `songs` array; a test checks it. Pick memorial or
-  celebration-of-life songs only.
-- The home page's memorial band links here ("More about memorial songs →").
+  that `memorial.js` upgrades to the in-place nocookie player. Pick memorial
+  or celebration-of-life songs only. Covers are never cropped.
+- The home page's memorial band links here ("more about memorial songs").
   The page is in `sitemap.xml`.
 - Leads from it carry `placement` `memorial_hero`, `memorial_closing` or
   `memorial_page`.
 - Its hours line ("I take calls every day, 8 to noon and 4 to 6 Eastern")
   has to change with the home page's when the owner's schedule changes.
 
-## Type rules (November 2026)
-
-- **Every upright heading is Libre Caslon Display**, including card titles
-  (`.song h3`) and step titles (`.steps h3`), which used to be Georgia and
-  looked like a failed font load beside the Caslon headings. Georgia is for
-  italics and quotes only, because Caslon Display has no italic.
-- **Nothing is set below 14px (`.875rem`).** The audience skews older and
-  arrives on phones. That includes eyebrows, labels, captions and the footer
-  line.
-
-## Song playback
-
-- Song cards play **in place**, using the Jukebox's player pattern: the artwork
-  is a `<button>`, and the `youtube-nocookie.com` iframe is only built when
-  someone presses play, so no embed cost is paid by people who never do. One
-  song plays at a time; Escape or the Close button restores the card face.
-  `buildFace` / `startSong` / `stopSong` in `script.js` are the whole mechanism
-  — none of the cards link out to youtube.com any more.
-- If the visitor is offline, show the plain "Open on YouTube →" fallback.
-  If the iframe has not loaded after 7 seconds, add that link below it without
-  removing the player: a usable YouTube player can appear before its load event.
-  Remove the loading help when the frame finishes loading. Keep both fallbacks
-  for rural connections.
-- The two WBOY "304 Today" links (the `AS SEEN ON` badge in the proof bar and
-  the text link in Tim's section) open that segment in a lightbox running the
-  same player. They stay real `youtube.com/watch` anchors and `script.js`
-  upgrades any `a[data-video]` click into `openVideo()`, so scripts-off,
-  ctrl-click and browsers without `<dialog>` still reach the video. The player
-  itself is shared: `fillPlayer` builds the iframe (or the fallback) for both
-  the cards and the lightbox, so a fix in one lands in both.
-- Keepsake pages built by `keepsake-builder.html` do **not** use the YouTube
-  player: the client hears the song on the page itself. The page plays
-  `song.mp3` from its own folder under the album art, with a **Download your
-  song** button; YouTube is at most a small "Also on YouTube" link at the very
-  bottom, never embedded. The MP4 share video is a required Google Drive
-  link (a "Watch the video" button plus a download item), never a file in
-  the page's folder. The builder's **Page type** switch builds a *First listen*
-  page (art, song and lyrics only: no story, downloads, video, share or YouTube) or
-  the *Keepsake delivery* page; both use the same folder and link. See
-  `KEEPSAKE-OPERATIONS.md`.
-- A keepsake's share card (`og:image` / `twitter:image`) is the page's own
-  `art.jpg` at its public address. With no art chosen yet, the studio banner
-  stands in.
-
-## The hero (rebuilt November 2026, revised 22 November)
-
-- **Why it changed in November 2026:** a version that led with the studio's
-  name and Message me lost visitors almost at once. The version that led with
-  the question headline and a listen button held them longer and brought in
-  most of the messages. Lead with the song, not the ask.
-- **The `h1` is "Who would you give a *song* to?"**, with "song" in the
-  inked italic and swash (`<span class="ink">`). The studio name is the
-  eyebrow above it ("HEARTSTRINGS STUDIO · WEST VIRGINIA"), shown on phones
-  too, since phones have no header.
-- **The hero has exactly two buttons (December 2026).** First, amber:
-  `a.button.hero-play`, "Play Tina's song / Written from her own words". It
-  always plays one real client's song ("I Knew All the Words"), never the
-  weekly song: the old label promised "a song I wrote for a family" and then
-  played whatever was seasonal. It is a real YouTube link with `data-video`,
-  so `script.js` opens it in the same lightbox as the WBOY links. To change
-  the song, change the link, `data-video`, `data-video-title` and label
-  together; the song must be in the `songs` array. Second, cream:
-  `a.button.hero-message`, "Message me about them", to Messenger. Under them,
-  one reach line: "Or text me · call 304-677-1113". No Book a callback in the
-  hero; the pinned bar (Message me + Call me back) appears as soon as the
-  hero scrolls away. `tests/seo.test.mjs` pins this.
-- **While the sale ribbon shows, phones** get a 150px portrait band, no
-  ribbon button (the pinned bar carries the sale price and Message me), and
-  no ribbon small print in the teaser and Black Friday phases (the hero's
-  price line repeats it). `promo.js` sets `data-phase` on the ribbon for
-  this. Goal: the play button on the first screen of a 390 × 844 phone.
-- **The picture is the real portrait**, `assets/tim-hero.webp` (a WebP cut
-  of `assets/tim.jpeg`), not the illustrated `studio.webp` scene. Most
-  visitors know Tim. On wide screens it holds the right 48% and fades into
-  the ground; on phones it is a 300px band above the copy. If
-  `tim.jpeg` is ever replaced, re-cut `tim-hero.webp` and bump its `?v=`.
-  It is another appearance of the mark (the shirt), like `tim.jpeg` itself.
-- **Phones have no header.** Its nav and button were already hidden there;
-  the name is the headline now.
-- **The postcard is gone**, and the About section no longer has a portrait
-  (the hero introduces him). The scroll cue is the hero's one link to the
-  weekly song.
-- `studio.webp` is still used: second `og:image`, the JSON-LD `image`, and
-  the `teacher` card backdrop. `studio-hero-mobile.webp` and
-  `porch-postcard.webp` are no longer referenced by this page.
-- No fireflies here: they belong to the dusk porch, not a studio portrait.
-
-## Page flair
-
-All of it stands down under `prefers-reduced-motion`, and none of it changes
-what crawlers or scripts-off visitors get. **The owner asked for fewer
-animations (November 2026). These were removed and should stay removed:**
-the slow drift on phone images, the 3D tilt on hover, the travelling dot on
-the steps, the count-up, and the rotating reviews. What is left:
-
-- **Handwritten headline** — the hero's `<span class="ink">` wraps "Studio"
-  and an SVG swash; CSS inks the word in and then draws the swash.
-- **Fade-in on scroll** — `.reveal` blocks rise in once as they arrive.
-- **Fireflies** — `script.js` builds `.fireflies` inside `.home-sticky` and only
-  runs them while the porch is on screen (desktop only; the porch section
-  is hidden on phones).
-- **Pinned bar (phones)** — `.mobile-cta` after `</main>` is a `<div>` holding
-  the two commission actions: "Message me" (wide, amber, Messenger) and "Call
-  me back" (outlined, the calendar link). Both stay on one line at 375px. It
-  shows once the hero is off screen and hides over the closing section and
-  footer.
-- **Reviews** — the five `.reviews` figures simply stack, all visible. On
-  phones each figure's stars sit on its caption line to save height.
-- **Now-playing pill** — when a playing card scrolls away, `.now-playing` offers
-  the way back to it and a stop button. `startSong`/`stopSong` drive it.
-
-## Weekly song update
-
-- The `#weekly-song` spotlight now sits directly below the hero. Its artwork
-  is a play control; `#weekly-player` uses the same in-page player and shared
-  one-at-a-time playback state as the other song cards. Never autoplay on load.
-- To swap the week's song, edit only the **first entry of the `songs` array** in
-  `script.js` — `[videoId, sceneKeyword, label, title, description, artwork?]`. That entry
-  fills the spotlight title, description and player. The remaining entries fill
-  the gallery and its drawer, so the weekly song is not duplicated there.
-- The optional `artwork` path serves a verified full-resolution cover from
-  `assets/`. If absent, other cards keep their YouTube thumbnail behavior.
-  The weekly song and Lenay currently use local 1280×720 YouTube artwork.
-- Cut covers as **WebP** unless the art compresses badly there. The card's
-  `<img>` has no `<picture>` fallback, but it already sits beside an unguarded
-  `assets/*.webp` scene backdrop in the same markup, so WebP support is a
-  hard requirement of the card either way — a JPEG sibling would never be
-  fetched. The `ItemList` mirrors whichever file the entry names, and Google
-  reads WebP in structured data. Check the numbers per image rather than
-  assuming: on this week's wildflower-field cover WebP q75 matched JPEG q82's
-  PSNR at 25% fewer bytes, but a flatter image can land much closer.
-- `buildFace(song, true)` builds the weekly thumbnail; `stopSong` restores that
-  same featured face when the player closes.
-- **Covers are never cropped.** Every `.song-image` frame is 16:9 and fits the
-  whole cover, on both pages, with no zoom on hover: the titles are lettered
-  into the art. Songs with no local cover show YouTube's thumbnail, which is
-  square art on black, whole on a black ground.
-- **Every local cover needs an 800px gallery copy.** The weekly spotlight
-  shows the full 1280×720 file; gallery and drawer cards show it at a third
-  of that, so `buildFace` asks for `<name>-800.<ext>` there and falls back to
-  the full file if it is missing. After adding or replacing a cover, run
-  `python3 tools/build-song-thumbs.py` and commit the `-800` file with it;
-  `tests/seo.test.mjs` fails if one is missing. This roughly halved the
-  phone's first load.
-- `sceneKeyword` picks the fallback backdrop: `wedding` and `kitchen` →
-  `wedding.webp`, `teacher` → `studio.webp`, anything else → `porch.webp`.
-  The backdrop is only fetched when a card's artwork fails to load; it is
-  not in the card's markup otherwise.
-- When changing the actual weekly selection, update the Jukebox's `songs.json`
-  spotlight in the same pass. A layout-only change does not change its selection.
-- Changing any entry also means updating the `ItemList` in `index.html`'s JSON-LD
-  in the same commit; `tests/seo.test.mjs` enforces it.
-- The testimonials are general studio feedback in their own section after the
-  memorial band, not a claimed reaction to the weekly song. All five (Dolores,
-  Jane, Madison & Matthew, Tina, Susan; November 2026) live in
-  `.featured-reaction`'s `.reviews`, stacked, each captioned with its
-  occasion (`MEMORIAL SONG`, `WEDDING`, …) in the `<small>`. The quotes are
-  trimmed from the clients' own words; the owner holds the full texts.
-  Dolores' memorial quote ("It felt like Pat was right there with me…") and
-  Susan's are also the two on the memorial page. There is no lower testimonials
-  section any more.
-
 ## Structured data and analytics
 
-- The JSON-LD in the head duplicates content that `script.js` renders. **If you
-  change the `faq` array, the `songs` array, or the testimonial blockquotes,
-  update the JSON-LD in the same commit** — `tests/seo.test.mjs` fails when they
-  drift apart.
-- The `ItemList` node is the songs' only crawlable form: the cards are injected
-  by JavaScript, so no song title or description reaches the served HTML. Each
-  entry mirrors one `songs` entry — name, description, YouTube URL, and the same
-  artwork the card shows (the local `assets/` file when the entry has one, the
-  `hqdefault` thumbnail otherwise), in the same order, credited to `#business`.
-  There is deliberately no `genre`: the third field of a `songs` entry is a card
-  label ("This week's song"), not a musical genre. Adding `uploadDate` and
-  switching these to `VideoObject` would open up video rich results, but only
-  with the real upload dates — don't invent them.
+- The JSON-LD in the head repeats what the page shows. **If you change a
+  question, a person on the wall or a review, change the JSON-LD in the same
+  commit**; `tests/seo.test.mjs` fails when they drift apart.
+- The `ItemList` is the wall, in order: song title, the person's line, YouTube
+  URL and picture, credited to `#business`. The weekly song is left out on
+  purpose. Switching to `VideoObject` would need the real upload dates; don't
+  invent them.
 - Review markup must describe only the testimonials actually visible on the page
   (currently five), and `aggregateRating.reviewCount` must match.
-- GA4 tag is `G-TB4NQVQ8VZ`. The tracked events are `scroll_depth`,
-  `section_view`, `generate_lead`, `messenger_click`, `callback_click`,
-  `sms_click`, `tel_click`, `cta_click` and `song_play` (fired when a song card's — or the
-  WBOY lightbox's — player opens). **One contact tap is one conversion:** a
-  tap on Message me (`m.me`), Book a callback (`calendar.app.google`), text
-  (`sms:`) or call (`tel:`) fires its own
-  channel event plus a single `generate_lead`; an email tap fires
-  `generate_lead` alone. `generate_lead` carries `method` (`messenger`,
-  `callback`, `sms`, `tel`, `email`) and `placement` (`header`, `hero`,
-  `pricing`, `callback_section`, `closing`, `sticky`, `footer`; `keepsake`
-  comes from keepsake pages). `cta_click` now fires only for jukebox links
-  (`hear_songs`); it must not be sent beside `generate_lead` again, because
-  that counted every lead twice. In GA, `generate_lead` should be the only
-  key event.
+- GA4 tag is `G-TB4NQVQ8VZ`. Events: `scroll_depth`, `section_view`,
+  `song_play` (with `placement`), `song_30s` (MP3s only), `name_typed`,
+  `messenger_click`, `callback_click`, `sms_click`, `tel_click`, `cta_click`
+  (jukebox links only) and `generate_lead`. **One contact tap is one
+  conversion:** the channel event plus a single `generate_lead` with `method`
+  (`messenger`, `callback`, `sms`, `tel`, `email`) and `placement` (`hero`,
+  `whos_yours`, `pricing`, `memorial_band`, `faq`, `closing`, `sticky`,
+  `footer`; `memorial_*` from the memorial page, `jukebox` and `keepsake` from
+  those). `generate_lead` should be the only key event in GA.
 - `section_view` fires when half a section is on screen **or** the section
   fills half the screen. The second condition is there because a section
   taller than two phone screens can never be 50% visible; the old price
   section was never counted on phones for that reason.
-- Song and FAQ content is injected by JavaScript, so it isn't in the served
-  HTML. The FAQ is covered by the FAQPage JSON-LD; keep that in mind before
-  moving any more copy into `script.js`.
 - `robots.txt` is at the domain root now and names the sitemap, so crawlers
   find it. Still submit `sitemap.xml` in Google Search Console for the
   `heartstringswv.com` property, and bump its `lastmod` on real changes.
@@ -405,7 +252,7 @@ studio was one line in the footer.
 `404.html`, `keepsake-builder.html` and `keepsaketemplate.html` were on the
 retired rose/charcoal palette (`--rose:#c0455a`, Cormorant Garamond + Lato)
 until September 2026. They now carry the same walnut/amber system as
-`style.css`, the jukebox and the Story Room. The **light-ground** half of that
+`memorial/base.css`, the jukebox and the Story Room. The **light-ground** half of that
 system — these pages sit on cream, not on the dark hero ground:
 
 | Role | Value | Was |
@@ -493,48 +340,16 @@ dashboard repo carries its own four.
   afterwards. A pure resize or cleanup of the existing shape leaves it alone.
   Either way it is not one of the four files above.
 
-## Black Friday and holiday pricing (2026 season)
+## Sales
 
-Set by the owner on 21 November 2026. `promo.js` (loaded by `index.html` and
-`memorial/index.html`, before their own scripts) holds the whole schedule and
-switches the copy by the date in Eastern time; `tests/promo.test.mjs` pins it.
-
-- **Nov 21–26, teaser:** the ribbon (`#promo`, above the header) announces
-  Black Friday; prices stay $150.
-- **Fri Nov 27, Black Friday:** $99, midnight to midnight, **first 25 songs**.
-  Black Friday songs are written in the order received, so the 48–72 hour
-  guarantee does not apply to them; no Black Friday line may promise it.
-  Memorial songs still come first. No paid rush on Black Friday orders.
-  Gift certificates don't count toward the 25 and stay $99 all day. When
-  the 25 are taken, the owner says so and Claude sets
-  `SOLD_OUT = true` in `promo.js` (a one-line edit; the GitHub web editor is
-  fine for this, the "upload" path is not). The $125 holiday price then
-  starts early for the rest of Friday; gift certificates stay $99.
-- **Nov 28 – Dec 20, holiday:** $125, 48–72 hours guaranteed as usual.
-- **Gift certificates:** $99 on Black Friday, $125 after; good for one song
-  for a year from purchase; bought by messaging, paid by Venmo, Cash App,
-  cash or check. A seasonal sixth FAQ question carries this; it is added
-  by script only and deliberately not in the FAQPage JSON-LD.
-- **Memorial songs get the sale price.** The memorial page shows it in two
-  quiet swaps (the promise chip and the price heading): no ribbon, no
-  "Black Friday", nothing about 48–72 hours.
-- Add-ons are unchanged (rush +$50, commercial license +$100).
-- **From Dec 21 nothing runs**: the served HTML always says $150 and the
-  ribbon ships `hidden`, so no edit is needed to end the sale. Link-preview
-  descriptions no longer name a price at all, so shared links never show a
-  stale one. Preview any day with `?promo=2026-11-27`, or `?promo=off`.
-- **The sale is the one festive thing on the page** (owner, 21 Nov 2026):
-  a cranberry ribbon with a string of porch lights that twinkle softly
-  (the owner asked for it; steady under reduced motion), the hero's sale
-  price as a cranberry chip, a badge and cranberry price on the price card,
-  and the sale price riding above the pinned phone bar. No snow, no other
-  motion,
-  no site-wide holiday theme: December visitors include grieving families,
-  so the memorial band and memorial page stay untouched. Preview the
-  sold-out state with `?promo=soldout`.
-- After the season, `promo.js`, its two `<script>` tags, the `data-promo`
-  hooks, the ribbon styles at the bottom of `style.css` and
-  `tests/promo.test.mjs` can all be removed together; leaving them is harmless.
+- The 2026 Black Friday and holiday sale is over and its code (`promo.js`, the
+  ribbon, its tests) was removed with the December 2026 redesign. The last
+  version is in git at `14a59b1` if a future sale wants the schedule logic.
+- **Gift certificates sold in the 2026 season are still good**: one song each,
+  for a year from the day they were bought.
+- Any future sale: never lower a price without the owner setting it, keep the
+  memorial section and memorial page free of sale dressing, and check every
+  "$150" in the page (hero, `#process`, the "How do I pay?" answer).
 
 ## Delivery and rush wording
 
@@ -546,18 +361,16 @@ The owner set these (the rush definition on 12 November 2026):
 - **Paid rush is a 24-hour turnaround, guaranteed, for +$50.** It applies to
   non-memorial songs only.
 - **Any copy that prices rush must state the memorial exception right beside
-  it.** The price card reads "Rush delivery, 24 hours guaranteed +$50" with
-  "Rush is never charged on memorial songs. They are always ready in 24
-  hours." under it. In the markup each price `<b>` comes before its label, so
-  the floated price stays on the label's first line on narrow phones. The FAQ
-  states the free memorial promise before it prices rush.
-- The 24-hour figure belongs in those places only: the memorial band, the
+  it.** The price card reads "24-hour rush delivery, guaranteed, is +$50. Rush
+  is never charged on memorial songs. They are always ready in 24 hours." The
+  FAQ states the free memorial promise before it prices rush.
+- The 24-hour figure belongs in those places only: the memorial section, the
   rush add-on, the "How fast" FAQ answer, and the memorial page. Don't use it as a general
   promise in the hero, the steps or the meta descriptions; those say
   48–72 hours.
 - **What $150 includes, confirmed by the owner (12 November 2026):** a fully
   produced custom song, a one-on-one consultation, one round of lyric
-  revisions, a permanent keepsake page, an MP3, a printable lyric sheet, an
+  revisions (step 3), a permanent keepsake page, an MP3, a printable lyric sheet, an
   MP4 share video (delivered through Google Drive), custom album art, and
   the remake guarantee ("If the finished song misses the mark, I start over
   from scratch"). All of these are real; don't trim them from the price
@@ -571,54 +384,37 @@ The owner set these (the rush definition on 12 November 2026):
 Changed November 2026 after a conversion audit: visitors arrive from
 Facebook, so the primary action keeps them in it.
 
-- **Primary path on every commission CTA is "Message me"**: a Messenger link
-  to the Heartstrings Studio **Facebook Page** (never a personal profile),
-  `https://m.me/61584734289007`. It is in the header ("Message me"), the hero
-  (the cream button beside the play button, "Message me about them"), the pricing card, the closing section and the pinned phone button
-  ("Message me for a song"). If the Page claims a username, swap the link
-  everywhere at once (`index.html`, `404.html`, `tests/seo.test.mjs`).
-- **Directly under the hero, memorial band, pricing and closing buttons** sits
-  `<p class="reach-options">`: "Or text me · call 304-677-1113", both tappable
-  (`sms:+13046771113`, `tel:+13046771113`). Nothing else goes in that group.
-  The public number is 304-677-1113 and the visible form is always
+- **Every commission button is "Message me"**: a Messenger link to the
+  Heartstrings Studio **Facebook Page** (never a personal profile),
+  `https://m.me/61584734289007`. It is in the hero, "Who's yours?", the price
+  card, the memorial section ("Tell me about them"), the closing and the pinned
+  phone bar. If the Page claims a username, swap the link everywhere at once
+  (`index.html`, `memorial/`, `404.html`, the jukebox and the tests).
+- **Beside each one:** "or text me · call 304-677-1113", both tappable
+  (`sms:+13046771113`, `tel:+13046771113`). The visible form is always
   `304-677-1113`. Email lives only in the footer ("Email me").
-- **Response promise:** "I answer myself, usually the same day." Keep it in
-  the reach line and the FAQ; do not promise a faster or fixed window.
+- **The pinned phone bar** is Message me plus Text me, for people without
+  Messenger. It appears once the hero and Tina have scrolled away and hides
+  over the closing and footer.
+- **Response promise:** "It’s me, usually the same day." Don't promise a faster
+  or fixed window.
 - **All copy is first person singular** ("I", "me"). Never "Tim" in the third
   person in the studio's own voice, never "we/us/our". Customer quotes keep
   their own words.
 - **The Story Room is gone from this page**: no links, no mentions, no
   occasion pills. It was removed on the owner's decision because almost
   nobody used it. Don't restore it. The jukebox dropped it in December 2026.
-- **Secondary action is "Book a callback"**: the owner's Google Calendar
-  appointment page, `https://calendar.app.google/oDX7GcemevPmH2u1A`, opened
-  in a new tab and never embedded. It is always `class="button ghost"` (the
-  outlined button) so it reads as second to the amber Message me. It is in
-  its own `#callback` section right after the price card ("Rather
-  talk it through?"), the closing section, and the pinned phone bar ("Call me
-  back"). The `#callback` card states the hours and length under its button:
-  "I take calls every day, 8 to noon and 4 to 6 Eastern. Calls are about 15
-  minutes." Those come from the owner's appointment schedule (15-minute
-  slots); if the schedule changes, change this line with it.
-- Nothing else on the page is a `class="button"` except the hero's play
-  button (see The hero): the jukebox is a `text-link` ("Explore the
-  jukebox").
-- Message me is also the button in the memorial band, with the text and
-  call links under it.
-  `tests/seo.test.mjs` pins all of this, plus
-  `telephone: "+1-304-677-1113"` on the `#business` JSON-LD node.
-- The hero carries the price line ("$150 flat · Ready in 48–72 hours,
-  guaranteed") above the play button and one proof line (`.hero-proof`: 100+
-  songs, the WBOY link, the stars) below it. The old four-cell proof bar and
-  its count-up are gone; "100+" needs no upkeep.
-- **Payment is stated before anyone writes** (December 2026): step 01 says
-  you pay up front by Venmo, Cash App, cash or check, and the FAQ answers
-  "How do I pay?" and "I don't use Facebook. Is that all right?". Keep all
-  three. There is no card checkout. The step names no price, so a sale never
-  makes it wrong; the "How do I pay?" answer says $150, so check it whenever
-  a sale runs.
-- Step 01, the FAQ and its JSON-LD describe the same path (message, text,
-  call, or book a callback); change them together.
+- **Secondary action is a callback**: the owner's Google Calendar appointment
+  page, `https://calendar.app.google/oDX7GcemevPmH2u1A`, opened in a new tab
+  and never embedded. It is a link, not a button, in step 2, the Facebook
+  question and the closing. The closing also states the hours: "I take calls
+  every day, 8 to noon and 4 to 6 Eastern. Calls are about 15 minutes." Those
+  come from the owner's schedule; if it changes, change this line and the
+  memorial page's.
+- **Payment is stated before anyone writes:** step 2 says $150 up front by
+  Venmo, Cash App, cash or check, and the FAQ answers "How do I pay?" and "I
+  don't use Facebook. Is that all right?". Keep all three. There is no card
+  checkout.
 - The Product JSON-LD `offers.url` is the price card,
   `https://heartstringswv.com/#pricing`.
   `tests/seo.test.mjs` pins it.
@@ -641,7 +437,7 @@ Facebook, so the primary action keeps them in it.
   hooks. Run it as `/impeccable <command> <target>`, e.g. `audit index.html`.
 - `PRODUCT.md` is its product record, written by `/impeccable init`. It points
   back here: **this file wins** over any Impeccable default, especially on the
-  walnut/amber palette, Libre Caslon Display + DM Sans, the `?v=` cache rule
+  home page's design rules above, the `?v=` cache rule
   and the Message me links. Treat its suggestions as refinements of the current
   system, never a redesign, unless the owner asks for one.
 - Its launcher downloads a checksum-verified engine binary from the project's
