@@ -39,6 +39,11 @@
 .mem-price .callback-card h2+p { margin-bottom:14px; }
 .mem-price-note { max-width:480px; margin-inline:auto; font-size:1rem; }
 
+/* A lantern left on the step. base.css only styles an image that sits directly
+   in .closing, and its brown veil would hide the light, so both are set here. */
+.mem .closing picture img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 100%; z-index:-3; }
+.mem .closing:after { background:linear-gradient(180deg,var(--bg) 0%,#271c1699 22%,#271c1640 60%,#271c1666 100%); }
+
 @media (max-width:760px) {
   .mem-top { padding-block:18px 0; }
   .mem-top .brand { font-size:.95rem; letter-spacing:.12em; gap:12px; }
@@ -65,4 +70,7 @@
   .mem-songs .play { width:38px; height:38px; }
   .mem-steps { padding-block:52px 40px; }
   .mem-price { padding-block:10px 52px; }
+  /* On a phone the lantern stands below the words, not behind them. */
+  .mem .closing { padding-bottom:225px; }
+  .mem .closing picture img { inset:auto 0 0; height:auto; -webkit-mask-image:linear-gradient(transparent,#000 50%); mask-image:linear-gradient(transparent,#000 50%); }
 }

@@ -123,10 +123,22 @@ html:not(.js) .do{margin-top:24px}
 .inc li{padding:7px 0}
 .inc .btn{width:100%;margin-top:22px}
 .inc .alt{margin-top:4px}
+/* What they get, on the same gold as the page so it has no edges. Beside the
+   $150 on a wide screen; between the steps and the price card on a phone. */
+.bill .w{position:relative}
+.bill .fit{position:relative;z-index:1}
+.got{position:absolute;right:0;top:-3%;width:27%;
+  -webkit-mask:linear-gradient(90deg,#0000,#000 5%,#000 95%,#0000),linear-gradient(#0000,#000 5%,#000 95%,#0000);-webkit-mask-composite:source-in;
+  mask:linear-gradient(90deg,#0000,#000 5%,#000 95%,#0000) intersect,linear-gradient(#0000,#000 5%,#000 95%,#0000)}
 .addons{margin-top:14px;padding-top:18px;border-top:3px solid;font-size:1rem}
 
 /* ---------- The page goes quiet ---------- */
 .quiet{background:var(--quiet);color:var(--quiet-ink);padding:clamp(120px,17vw,260px) 0;text-align:center}
+/* Dusk along the bottom edge. The picture fades into --quiet at its top, so
+   the words above it stay on plain colour. */
+.quiet{position:relative;overflow:hidden}
+.quiet .w{position:relative;z-index:1}
+.quiet picture img{position:absolute;left:0;bottom:0;width:100%;min-height:300px;object-fit:cover;object-position:50% 100%}
 .quiet .in{max-width:600px;margin:auto}
 .quiet h2{font-weight:400;font-size:clamp(1.9rem,3vw,2.7rem);line-height:1.25;letter-spacing:-.015em}
 .quiet p{margin-top:22px;font-size:1.1875rem}
@@ -190,7 +202,8 @@ footer a{padding:10px 0}
   .row .play{grid-column:1/-1;width:100%;justify-content:center;min-height:56px}
   #tina .w{padding:18px 0 22px}
   .you,.words,.bill,.tim,.close{padding-block:56px}
-  .quiet{padding-block:96px}
+  .quiet{padding-block:96px 250px}
+  .got{position:static;width:100%}
   .faq{padding-bottom:56px}
   .words .rest{gap:32px}
   .words .g{gap:44px}
