@@ -1,0 +1,11 @@
+# GitHub Pages builds this folder with Jekyll. These are working files for the
+# people who maintain the site, not pages, so they are kept off the live site.
+# (They are still readable in the public repository.)
+exclude:
+  - CLAUDE.md
+  - PRODUCT.md
+  - KEEPSAKE-OPERATIONS.md
+  - docs/
+  - tests/
+  - tools/
+  - package.json

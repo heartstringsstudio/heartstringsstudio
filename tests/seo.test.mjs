@@ -118,26 +118,31 @@ test('commission CTAs open Messenger, with text, call and a callback beside them
   const ctas = [...html.matchAll(/<a class="button([^"]*)" href="([^"]+)"/g)].map((m) => ({ cls: m[1], href: m[2] }));
   const msg = ctas.filter((c) => c.href === MSG);
   const cal = ctas.filter((c) => c.href === CAL);
-  const others = ctas.filter((c) => c.href !== MSG && c.href !== CAL && c.href !== '#weekly-song').map((c) => c.href);
-  assert.ok(msg.length >= 5, 'expected Message me in the header, memorial band, price card, closing and pinned bar');
+  const others = ctas.filter((c) => c.href !== MSG && c.href !== CAL && !c.cls.includes('hero-play')).map((c) => c.href);
+  assert.ok(msg.length >= 6, 'expected Message me in the header, hero, memorial band, price card, closing and pinned bar');
   assert.ok(msg.every((c) => !c.cls.includes('ghost')), 'Message me is always the solid button');
   assert.equal(cal.length, 3, 'expected Book a callback in its own section, closing and pinned bar');
   assert.ok(cal.every((c) => c.cls.includes('ghost')), 'the callback button is always the outlined one');
   assert.deepEqual(others, [], 'every button on the page is a commission action or the hero\'s play button');
-  /* The hero's one button plays this week's song (November 2026 data: the
-     page that led with a listen button held visitors and converted; the one
-     that led with Message me lost them in seconds). Message me, text and call
-     sit under it as links. */
+  /* The hero has two buttons (December 2026): hear one real client's song,
+     always the same one, then Message me. The song leads. The play button is a
+     real YouTube link that script.js upgrades to the lightbox player, and its
+     song must be one the page lists. */
   const hero = html.slice(html.indexOf('<section class="hero">'), html.indexOf('id="weekly-song"'));
-  assert.equal((hero.match(/class="button/g) || []).length, 1, 'the hero has exactly one button');
-  assert.match(hero, /<a class="button hero-play" href="#weekly-song" data-play-weekly>/, 'the hero button plays this week\'s song');
-  assert.ok(hero.includes('<p class="reach-options">Or <a href="https://m.me/61584734289007">message me</a> · <a href="sms:+13046771113">text me</a> · <a href="tel:+13046771113">call 304-677-1113</a></p>'), 'Message me, text and call sit under the hero button');
+  assert.equal((hero.match(/class="button/g) || []).length, 2, 'the hero has exactly two buttons');
+  const play = hero.match(/<a class="button hero-play" href="https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})"[^>]*data-video-title="([^"]+)"/);
+  assert.ok(play, 'the hero play button is a real link to a song');
+  const entry = js.match(new RegExp(`\\['${play[1]}','[^']*','[^']*','([^']*)'`));
+  assert.ok(entry, 'the hero song must be in the songs array');
+  assert.equal(play[2], entry[1], 'the hero player title matches the song');
+  assert.ok(hero.indexOf('hero-play') < hero.indexOf('hero-message'), 'the song comes before the ask');
+  assert.ok(hero.includes(`<a class="button hero-message" href="${MSG}">`), 'Message me is a real button in the hero');
   assert.match(html, /<div class="mobile-cta" inert><a class="button" href="https:\/\/m\.me\/61584734289007">/, 'pinned phone bar must lead with Message me');
   assert.ok(html.includes('id="callback"'), 'the callback section must exist');
   /* Every Message me button in the page body is followed by the text and
      call links: hero, memorial band, price card, closing. */
   const reach = html.match(/<p class="reach-options">Or <a href="sms:\+13046771113">text me<\/a> · <a href="tel:\+13046771113">call 304-677-1113<\/a><\/p>/g) || [];
-  assert.equal(reach.length, 3, 'text and call links belong under the memorial band, price card and closing buttons');
+  assert.equal(reach.length, 4, 'text and call links belong under the hero, memorial band, price card and closing buttons');
   assert.ok(!/storyroom|Story Room/i.test(html + js), 'the Story Room was removed from this page');
   assert.ok(html.includes('href="mailto:heartstringsstudiowv@gmail.com"'), 'missing the email link');
   assert.ok(html.includes('id="weekly-song"'), 'listening target must exist');
@@ -170,6 +175,34 @@ test('copy keeps the business rules', () => {
   /* Wherever the FAQ prices rush, the free memorial promise comes first. */
   const fast = js.match(/'How fast will I get my song\?','([^']*)'/)[1];
   assert.ok(fast.indexOf('Memorial songs always receive 24-hour delivery at no extra charge') < fast.indexOf('rush delivery in 24 hours, guaranteed, is an additional $50'));
+});
+
+/* People used to learn the payment terms in the chat, which is where they
+   went quiet. The page says it plainly, before they write. */
+test('the page says how and when people pay', () => {
+  const steps = html.slice(html.indexOf('class="steps"'), html.indexOf('id="pricing"'));
+  assert.ok(steps.includes('you pay up front by Venmo, Cash App, cash or check'));
+  const faq = Object.fromEntries(jsPairs('faq'));
+  assert.match(faq['How do I pay?'], /up front.*Venmo, Cash App, cash or check/);
+  assert.match(faq['I don’t use Facebook. Is that all right?'], /304-677-1113/);
+});
+
+/* An author display rule beats the hidden attribute. That left an empty red
+   box on the price card for a week after the 2026 sale ended. */
+test('a hidden sale badge stays hidden', () => {
+  const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
+  assert.ok(css.includes('.price-badge[hidden] { display:none; }'));
+});
+
+/* GitHub Pages publishes every file in the repo unless told not to. */
+test('internal notes are kept off the live site', () => {
+  const config = fs.readFileSync(path.join(root, '_config.yml'), 'utf8');
+  for (const p of ['CLAUDE.md', 'PRODUCT.md', 'KEEPSAKE-OPERATIONS.md', 'docs/', 'tests/', 'tools/', 'package.json']) {
+    assert.ok(config.includes(`  - ${p}\n`), `${p} should be excluded in _config.yml`);
+  }
+  for (const p of ['CNAME', 'memorial', 'assets', 'keepsake-builder.html', 'robots.txt']) {
+    assert.ok(!config.includes(`- ${p}`), `${p} must stay published`);
+  }
 });
 
 test('structured data carries the public phone number', () => {

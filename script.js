@@ -179,14 +179,6 @@ const weeklyPlayer=document.querySelector('#weekly-player');
 document.querySelector('#weekly-title').textContent=weeklySong[3];
 document.querySelector('#weekly-description').textContent=weeklySong[4];
 weeklyPlayer.append(buildFace(weeklySong,true));
-/* The hero's one button plays this week's song where it sits, right under
-   the hero, so a visitor hears the work in one tap. Scripts off, it is a
-   plain jump to the section. */
-document.querySelectorAll('[data-play-weekly]').forEach(a=>a.addEventListener('click',e=>{
-  e.preventDefault();
-  weeklyPlayer.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});
-  startSong(weeklyPlayer,weeklySong);
-}));
 /* The gallery shows three songs, one each for the occasions people most
    often come for (memorial, wedding, tribute). Every other song sits in the
    "More songs" drawer under them, so the page stays short but nothing in the
@@ -218,8 +210,8 @@ if(more.length){fillGrid(document.querySelector('#songs-more'),more);drawer.quer
 else drawer.hidden=true;
 addEventListener('keydown',e=>{if(e.key==='Escape')stopSong(true)});
 
-/* The WBOY segment isn't a song card, so its links open the same player in a
-   lightbox instead. The anchors stay real youtube.com links — scripts-off,
+/* The WBOY segment and the hero's Tina's song button aren't song cards, so
+   their links open the same player in a lightbox instead. The anchors stay real youtube.com links — scripts-off,
    old browsers, middle-clicks and ctrl-clicks all still reach the video — and
    the click is upgraded in place: the nocookie iframe is only built once
    someone asks for it, one video plays at a time, and Escape, the backdrop or
@@ -266,7 +258,7 @@ if(typeof HTMLDialogElement==='function'&&HTMLDialogElement.prototype.showModal)
   }
 }
 
-const faq=[['How does it work?','Message me on Facebook, text or call 304-677-1113, or book a time for me to call you, whatever’s easiest. I answer myself, usually the same day. Just share your first name, the occasion and any date; the rest comes out in conversation. I write your lyrics, work with you on a round of revisions, and produce your custom song.'],['How fast will I get my song?','Every song is ready in 48–72 hours, guaranteed. Memorial songs always receive 24-hour delivery at no extra charge. For other songs, rush delivery in 24 hours, guaranteed, is an additional $50. Mention your date when you reach out and I’ll confirm what’s possible.'],['Can I pick the style and approve the lyrics?','Absolutely. Choose the genre and feeling — romantic, funny, emotional, nostalgic, solemn, or whatever fits your story. You receive the lyrics first, with one round of revisions before production.'],['How do I share my song?','Send your keepsake page link by text or email: it’s a permanent home for your song, lyrics, and story. Your MP4 share video is ready to post on Facebook or play at a service, your lyric sheet prints for a frame or a program, and your album art works as a print or profile photo. The page isn’t publicly listed, but anyone with the link can view or share it.'],['What if the finished song misses the mark?','I start over from scratch. The remake guarantee is included in your custom song.']];
+const faq=[['How does it work?','Message me on Facebook, text or call 304-677-1113, or book a time for me to call you, whatever’s easiest. I answer myself, usually the same day. Just share your first name, the occasion and any date; the rest comes out in conversation. I write your lyrics, work with you on a round of revisions, and produce your custom song.'],['I don’t use Facebook. Is that all right?','Sure is. Text or call me at 304-677-1113, or book a time and I’ll call you. You’ll be talking to me either way.'],['How fast will I get my song?','Every song is ready in 48–72 hours, guaranteed. Memorial songs always receive 24-hour delivery at no extra charge. For other songs, rush delivery in 24 hours, guaranteed, is an additional $50. Mention your date when you reach out and I’ll confirm what’s possible.'],['How do I pay?','It’s $150 up front, once we’ve talked and you’re ready for me to start. You can pay by Venmo, Cash App, cash or check. If the finished song misses the mark, I start over from scratch.'],['Can I pick the style and approve the lyrics?','Absolutely. Choose the genre and feeling — romantic, funny, emotional, nostalgic, solemn, or whatever fits your story. You receive the lyrics first, with one round of revisions before production.'],['How do I share my song?','Send your keepsake page link by text or email: it’s a permanent home for your song, lyrics, and story. Your MP4 share video is ready to post on Facebook or play at a service, your lyric sheet prints for a frame or a program, and your album art works as a print or profile photo. The page isn’t publicly listed, but anyone with the link can view or share it.'],['What if the finished song misses the mark?','I start over from scratch. The remake guarantee is included in your custom song.']];
 /* In season, promo.js adds the gift certificate question second. It is not in the FAQPage JSON-LD: it comes down by itself on December 21. */
 const faqShown=faq.slice();if(window.HS_PROMO)faqShown.splice(1,0,window.HS_PROMO.giftFaq);
 for(const [q,a] of faqShown){const d=document.createElement('details');const s=document.createElement('summary');s.textContent=q;const p=document.createElement('p');p.textContent=a;d.append(s,p);document.querySelector('#questions').append(d)}

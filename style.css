@@ -816,3 +816,30 @@ footer>p,.now-playing small { font-size:.875rem; }
   .promo .promo-button { display:none; }
   .promo[data-phase="teaser"] .promo-sub,.promo[data-phase="blackfriday"] .promo-sub { display:none; }
 }
+
+/* ===== Phase 0 (December 2026) ===== */
+/* The badge's own display beat the hidden attribute, which left an empty red
+   box on the price card whenever no sale was running. */
+.price-badge[hidden] { display:none; }
+
+/* Covers are 16:9 with their titles lettered into the art, so the frame is
+   16:9 too and nothing zooms: the whole cover always shows. Songs without a
+   local cover use YouTube's thumbnail, square art on black, so it is fitted
+   whole on a black ground rather than cropped. */
+.song-image { aspect-ratio:16/9; background:#000; }
+.song-image img { object-fit:contain; }
+.song:hover .song-image img { transform:none; }
+
+/* The hero's two buttons: hear one client's song, or message me. */
+.hero .actions { display:flex; flex-wrap:wrap; align-items:stretch; gap:18px; }
+.hero-play .play-text { font-size:1em; line-height:1.25; }
+.hero-play .play-text small { display:block; font-size:.875rem; font-weight:500; }
+.button.hero-message { background:var(--card); color:var(--cream-ink); box-shadow:0 6px 0 var(--card-edge),0 16px 25px #0004; }
+.button.hero-message:active { box-shadow:0 3px 0 var(--card-edge),0 8px 15px #0003; }
+@media (hover:hover) {
+  .button.hero-message:hover { box-shadow:0 12px 0 var(--card-edge),0 24px 35px #0005; }
+}
+@media (max-width:760px) {
+  .hero .actions { gap:16px; }
+  .hero .button.hero-play,.hero .button.hero-message { min-height:58px; padding-block:10px; font-size:1.05rem; }
+}

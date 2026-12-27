@@ -18,6 +18,16 @@
   `sitemap.xml`, `robots.txt`, the keepsake builder and the tests uses the
   new domain.
 
+## What the live site publishes
+
+- GitHub Pages serves every file in this repo unless `_config.yml` excludes it.
+  This file, `PRODUCT.md`, `KEEPSAKE-OPERATIONS.md`, `docs/`, `tests/`,
+  `tools/` and `package.json` are excluded; add any new notes file to that
+  list. A test checks it.
+- **The repository itself is public.** Never write visitor counts, lead counts,
+  conversion rates or other Analytics figures in any file here, this one
+  included. Describe what was learned, not the numbers.
+
 ## Editing `index.html`
 
 - **Do not use the "upload index.html" path in the GitHub web UI.** It replaces
@@ -32,7 +42,7 @@
   `tests/seo.test.mjs`, the site's structured data, analytics wiring, and the
   commission CTA rules below.
 - **Bump the `?v=` on the `style.css` link whenever you change `style.css`.**
-  The tag reads `<link rel="stylesheet" href="style.css?v=41-ribbon-fit">`; returning
+  The tag reads `<link rel="stylesheet" href="style.css?v=42-hero-song">`; returning
   visitors cache that exact URL, so a CSS-only change under an unchanged query
   string never reaches them — not even on a hard refresh, since phone browsers
   reload the HTML but reuse cached subresources. This bit the mobile hero
@@ -97,8 +107,8 @@ screens down. The page is now ordered for someone deciding in seconds on a
 phone, and `tests/seo.test.mjs` pins the order:
 
 1. Hero: "Who would you give a song to?" as the headline, Tim's real
-   portrait, price line, **one** button that plays this week's song, then
-   "Or message me · text me · call", proof line
+   portrait, price line, two buttons (Play Tina's song, Message me about
+   them), then "Or text me · call", proof line
 2. This week's song (`#weekly-song`)
 3. Three more songs (`#listen`) plus the "N more songs" drawer
 4. Memorial band (`#memorial`): the 24-hour promise and a Message me button
@@ -107,7 +117,7 @@ phone, and `tests/seo.test.mjs` pins the order:
 7. How it works + price in one section (`#process`; the price card is
    `#pricing`). The price card is no longer tilted
 8. Book a callback (`#callback`)
-9. About (`#meet-tim`), FAQ (`#faq`, five questions), closing, footer
+9. About (`#meet-tim`), FAQ (`#faq`, seven questions), closing, footer
 
 Things that were cut on purpose; don't add them back without the owner
 asking: the Keepsake section (photo plus three tilted cards; its content is
@@ -207,24 +217,26 @@ speaks only to them. About 4.6 phone screens.
 
 ## The hero (rebuilt November 2026, revised 22 November)
 
-- **Why it changed again (owner's GA, Oct 25 – Nov 21):** the home page on
-  the new domain (Nov 12 on, studio-name headline, Message me first) held
-  visitors **7 seconds** and converted 1.3%. The same page at the old address
-  (`/heartstringsstudio`, before the Nov 11 rebuild: question headline,
-  "Hear this week's song" as the main button) held them 30 seconds and
-  converted 8.7%, 6 of the period's 7 leads. Song pages hold people 1.5–3
-  minutes. Lead with the song, not the ask.
+- **Why it changed in November 2026:** a version that led with the studio's
+  name and Message me lost visitors almost at once. The version that led with
+  the question headline and a listen button held them longer and brought in
+  most of the messages. Lead with the song, not the ask.
 - **The `h1` is "Who would you give a *song* to?"**, with "song" in the
   inked italic and swash (`<span class="ink">`). The studio name is the
   eyebrow above it ("HEARTSTRINGS STUDIO · WEST VIRGINIA"), shown on phones
   too, since phones have no header.
-- **The hero has exactly one button**, `a.button.hero-play`
-  (`href="#weekly-song"`, `data-play-weekly`): "Hear a song I wrote for a
-  family". `script.js` scrolls to the weekly spotlight and starts it in
-  place; scripts off, it is a plain jump. Under it, one reach line: "Or
-  message me · text me · call 304-677-1113". No Book a callback in the hero;
-  the pinned bar (Message me + Call me back) appears as soon as the hero
-  scrolls away. `tests/seo.test.mjs` pins this.
+- **The hero has exactly two buttons (December 2026).** First, amber:
+  `a.button.hero-play`, "Play Tina's song / Written from her own words". It
+  always plays one real client's song ("I Knew All the Words"), never the
+  weekly song: the old label promised "a song I wrote for a family" and then
+  played whatever was seasonal. It is a real YouTube link with `data-video`,
+  so `script.js` opens it in the same lightbox as the WBOY links. To change
+  the song, change the link, `data-video`, `data-video-title` and label
+  together; the song must be in the `songs` array. Second, cream:
+  `a.button.hero-message`, "Message me about them", to Messenger. Under them,
+  one reach line: "Or text me · call 304-677-1113". No Book a callback in the
+  hero; the pinned bar (Message me + Call me back) appears as soon as the
+  hero scrolls away. `tests/seo.test.mjs` pins this.
 - **While the sale ribbon shows, phones** get a 150px portrait band, no
   ribbon button (the pinned bar carries the sale price and Message me), and
   no ribbon small print in the teaser and Black Friday phases (the hero's
@@ -292,6 +304,10 @@ the steps, the count-up, and the rotating reviews. What is left:
   PSNR at 25% fewer bytes, but a flatter image can land much closer.
 - `buildFace(song, true)` builds the weekly thumbnail; `stopSong` restores that
   same featured face when the player closes.
+- **Covers are never cropped.** Every `.song-image` frame is 16:9 and fits the
+  whole cover, on both pages, with no zoom on hover: the titles are lettered
+  into the art. Songs with no local cover show YouTube's thumbnail, which is
+  square art on black, whole on a black ground.
 - **Every local cover needs an 800px gallery copy.** The weekly spotlight
   shows the full 1280×720 file; gallery and drawer cards show it at a third
   of that, so `buildFace` asks for `<name>-800.<ext>` there and falls back to
@@ -361,9 +377,9 @@ the steps, the count-up, and the rotating reviews. What is left:
 
 ## Keepsakes and the studio ask (November 2026)
 
-The November 2026 audit found keepsake pages are the real front door: 270 of
-303 sessions landed on one, with 0 leads, and the only link to the studio
-was one line in the footer.
+The November 2026 audit found keepsake pages are the real front door: most
+visits landed on one, none turned into a message, and the only link to the
+studio was one line in the footer.
 
 - **New keepsakes carry one quiet line under the song player**, built by
   `keepsake-builder.html`: "This song was written for one family. I’d be
@@ -558,10 +574,10 @@ Facebook, so the primary action keeps them in it.
 - **Primary path on every commission CTA is "Message me"**: a Messenger link
   to the Heartstrings Studio **Facebook Page** (never a personal profile),
   `https://m.me/61584734289007`. It is in the header ("Message me"), the hero
-  (as a text link under the play button), the pricing card, the closing section and the pinned phone button
+  (the cream button beside the play button, "Message me about them"), the pricing card, the closing section and the pinned phone button
   ("Message me for a song"). If the Page claims a username, swap the link
   everywhere at once (`index.html`, `404.html`, `tests/seo.test.mjs`).
-- **Directly under the memorial band, pricing and closing buttons** sits
+- **Directly under the hero, memorial band, pricing and closing buttons** sits
   `<p class="reach-options">`: "Or text me · call 304-677-1113", both tappable
   (`sms:+13046771113`, `tel:+13046771113`). Nothing else goes in that group.
   The public number is 304-677-1113 and the visible form is always
@@ -572,8 +588,8 @@ Facebook, so the primary action keeps them in it.
   person in the studio's own voice, never "we/us/our". Customer quotes keep
   their own words.
 - **The Story Room is gone from this page**: no links, no mentions, no
-  occasion pills. It was removed on the owner's decision (about one click in
-  a month). Don't restore it.
+  occasion pills. It was removed on the owner's decision because almost
+  nobody used it. Don't restore it. The jukebox dropped it in December 2026.
 - **Secondary action is "Book a callback"**: the owner's Google Calendar
   appointment page, `https://calendar.app.google/oDX7GcemevPmH2u1A`, opened
   in a new tab and never embedded. It is always `class="button ghost"` (the
@@ -595,6 +611,12 @@ Facebook, so the primary action keeps them in it.
   guaranteed") above the play button and one proof line (`.hero-proof`: 100+
   songs, the WBOY link, the stars) below it. The old four-cell proof bar and
   its count-up are gone; "100+" needs no upkeep.
+- **Payment is stated before anyone writes** (December 2026): step 01 says
+  you pay up front by Venmo, Cash App, cash or check, and the FAQ answers
+  "How do I pay?" and "I don't use Facebook. Is that all right?". Keep all
+  three. There is no card checkout. The step names no price, so a sale never
+  makes it wrong; the "How do I pay?" answer says $150, so check it whenever
+  a sale runs.
 - Step 01, the FAQ and its JSON-LD describe the same path (message, text,
   call, or book a callback); change them together.
 - The Product JSON-LD `offers.url` is the price card,
@@ -609,7 +631,8 @@ Facebook, so the primary action keeps them in it.
 - `docs/archive/` holds `AUDIT.md` (July 2026) and `AUDIT-REPORT.md` (August
   2026). Both predate the September rebuild and are stale; don't act on them.
   The November 2026 audit was deliberately kept out of the repo (it quotes
-  analytics, and GitHub Pages would serve it); the owner has a copy.
+  analytics, and this repository is public); the owner has a copy. So was the
+  December 2026 audit, for the same reason.
 
 ## Design skill (Impeccable)
 
