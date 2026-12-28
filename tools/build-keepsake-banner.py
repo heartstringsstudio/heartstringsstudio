@@ -1,28 +1,14 @@
-"""Rebuild the studio's share imagery from the master mark.
+"""Rebuild the keepsake builder's fallback banner from the master mark.
 
-    python3 tools/build-share-card.py <master.png> <fonts-dir> [target]
+    python3 tools/build-keepsake-banner.py <master.png> <fonts-dir>
 
-    target: card    -> assets/share-card.jpg  (1200x630, default)
-            banner  -> banner.jpeg            (1920x600)
-            both
+Writes banner.jpeg (1920x600). <master.png> is heartstrings-mark-MASTER-1254.png
+from the studio's Drive (Misc Graphics), never an already-downscaled copy.
+<fonts-dir> holds LibreCaslonDisplay.ttf and DMSans-Bold.ttf.
 
-<master.png> is heartstrings-mark-MASTER-1254.png from the studio's Drive (Misc
-Graphics) — never an already-downscaled copy. <fonts-dir> holds
-LibreCaslonDisplay.ttf and DMSans-Bold.ttf, the same two faces the page loads
-from Google Fonts.
-
-Both images use the cream ground and walnut/amber tokens from style.css, and
-the same mark, type and gradient rule as the Story Room's own share-card.jpg,
-so anything the studio puts in a feed reads as one brand. Keep them in step if
-any one of them is redrawn.
-
-  card    the page's og:image JPEG fallback and twitter:image. 1200x630, what
-          Facebook, iMessage and Twitter crop to. Centred stack.
-  banner  the keepsake builder's no-song-linked fallback. Stays 1920x600 under
-          its original name because keepsake pages already sent to clients
-          hardcode that URL and those dimensions — replacing it in place is
-          what carries the new mark onto pages that shipped months ago. The
-          3.2:1 format takes a horizontal lockup rather than the centred stack.
+The banner is the keepsake builder's no-song-linked fallback. It keeps its size
+and name because keepsake pages already sent to clients hardcode both. The
+site's own share cards are drawn by build-share-cards.cjs.
 
 This is a one-off tool, not a build step: the site still serves as plain static
 files.
@@ -33,7 +19,6 @@ from PIL import Image, ImageDraw, ImageFont
 
 MASTER   = sys.argv[1] if len(sys.argv) > 1 else 'heartstrings-mark-MASTER-1254.png'
 FONT_DIR = sys.argv[2].rstrip('/') if len(sys.argv) > 2 else 'fonts'
-TARGET   = sys.argv[3] if len(sys.argv) > 3 else 'card'
 
 CREAM     = (244, 232, 210)
 WALNUT    = (119, 72,  38)
@@ -90,32 +75,6 @@ def grad_rule(draw, x, y, width, height=2):
                        fill=tuple(round(a[k] + (b[k] - a[k]) * u) for k in range(3)))
 
 
-def build_card(out='assets/share-card.jpg'):
-    W, H = 1200, 630
-    card = ground(W, H, -140)
-    draw = ImageDraw.Draw(card)
-
-    mark = load_mark(210)
-    mark_y = 74
-    card.paste(mark, ((W - mark.width) // 2, mark_y), mark)
-    y = mark_y + mark.height + 34
-
-    def centered(text, font, fill, y, tracking=0):
-        if tracking:
-            draw_tracked(draw, (W - tracked_width(draw, text, font, tracking)) / 2,
-                         y, text, font, fill, tracking)
-        else:
-            draw.text((W / 2, y), text, font=font, fill=fill, anchor='ma')
-
-    centered(WORDMARK, caslon(78), WALNUT_D, y);            y += 104
-    centered(SUBLINE, sans(22), INK_SOFT, y, tracking=5);   y += 58
-    grad_rule(draw, (W - 300) // 2, y, 300);                y += 46
-    centered(TAGLINE, caslon(40), WALNUT, y)
-
-    card.save(out, quality=92, optimize=True, progressive=True)
-    print('wrote', out, card.size)
-
-
 def build_banner(out='banner.jpeg'):
     W, H = 1920, 600
     banner = ground(W, H, -260)
@@ -144,9 +103,4 @@ def build_banner(out='banner.jpeg'):
     print('wrote', out, banner.size)
 
 
-if TARGET in ('card', 'both'):
-    build_card()
-if TARGET in ('banner', 'both'):
-    build_banner()
-if TARGET not in ('card', 'banner', 'both'):
-    sys.exit('unknown target %r — expected card, banner or both' % TARGET)
+build_banner()

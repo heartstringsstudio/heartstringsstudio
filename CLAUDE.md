@@ -169,8 +169,8 @@ don't add pictures to the hero, "Who's yours?", the reviews or the closing.
   (second share image and search data), `porch.webp` (memorial page, and the
   jukebox loads it by address), `logo.png`. The root `logo.png` and `favicon.png` are still used by
   `404.html` and `keepsake-builder.html`, so don't delete them. `assets/logo.png` is the tab icon.
-  `assets/share-card.jpg` is the 1200×630 JPEG fallback share image for
-  scrapers that won't read the WebP. `banner.jpeg` no longer serves this page
+  `assets/share-card.jpg` (home) and `assets/share-card-memorial.jpg` (memorial
+  page) are the 1200×630 cards a shared link shows. `banner.jpeg` no longer serves this page
   at all, but **don't delete it and don't resize it** — it is still the
   keepsake builder's no-art-yet fallback, `tests/keepsake-builder.test.mjs`
   asserts it by name, and keepsake pages already sent to clients hardcode both
@@ -340,17 +340,18 @@ dashboard repo carries its own four.
   `favicon.png?v=…`; returning visitors cache those exact URLs, so a swapped
   file under an unchanged query string never reaches them. Same rule as
   `style.css`.
-- `assets/share-card.jpg` and `banner.jpeg` are a fifth and sixth appearance,
-  outside those four: the cards a link renders in a feed — the first for this
-  page, the second for a keepsake with no song linked yet. Rebuild both from
-  the master with `tools/build-share-card.py` (`card`, `banner` or `both`)
-  whenever the mark changes, or a shared link keeps showing the old brand long
-  after the page itself is fixed. They share the Story Room card's ground,
-  type and gradient rule so everything the studio puts in a feed reads as one
-  brand — redraw one and redraw all three. The banner takes a horizontal
-  lockup because it is locked to 3.2:1 (see above); the other two are centred
-  stacks.
-- **`assets/tim.jpeg` is a seventh appearance of the mark. It is up to date —
+- `banner.jpeg` is a fifth appearance, outside those four: the card for a
+  keepsake with no song linked yet. Rebuild it from the master with
+  `tools/build-keepsake-banner.py` whenever the mark changes. It takes a
+  horizontal lockup because it is locked to 3.2:1 (see above).
+- **The site's own share cards don't carry the mark** (owner's choice,
+  28 December 2026). `tools/build-share-cards.cjs` draws both in the home
+  page's typeface and colours: the headline with my face and name for the home
+  page, and a quiet dusk one for the memorial page. Keep them separate, so a
+  grieving family never gets the loud one. After a change, bump the card's
+  `?v=` in the page head and run the address through Facebook's Sharing
+  Debugger (Debug, then Scrape Again); Messenger keeps its old copy until then.
+- **`assets/tim.jpeg` is a sixth appearance of the mark. It is up to date —
   what follows is a constraint on the *next* change, not an outstanding job.**
   The Meet Tim portrait (September 2026, replaced in `#122`) shows Tim wearing
   the branded shirt, embroidered with the current copper/blue mark, so the mark
