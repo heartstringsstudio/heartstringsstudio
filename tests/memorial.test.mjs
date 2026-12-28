@@ -45,6 +45,7 @@ test('the memorial page speaks in the first person', () => {
   const visible = body
     .replace(/<blockquote>[\s\S]*?<\/blockquote>/g, ' ')
     .replace(/<div class="card-body">[\s\S]*?<\/div>/g, ' ') // song titles and blurbs are the songs' own words
+    .replace(/<a class="who"[\s\S]*?<\/a>/, ' ') // the name beside my picture, as on the home page
     .replace(/<script[\s\S]*?<\/script>/g, ' ')
     .replace(/<[^>]+>/g, ' ');
   assert.doesNotMatch(visible, /\b(we|us|our|ours|we're|we've)\b/i);
@@ -53,7 +54,7 @@ test('the memorial page speaks in the first person', () => {
 });
 
 test('the song cards are real links that play in place', () => {
-  const cards = [...body.matchAll(/<a class="song-image thumb-btn" href="https:\/\/youtu\.be\/([\w-]{11})"[^>]*data-video="([\w-]{11})"/g)];
+  const cards = [...body.matchAll(/<a class="listen" href="https:\/\/youtu\.be\/([\w-]{11})"[^>]*data-video="([\w-]{11})"/g)];
   assert.equal(cards.length, 3);
   for (const [, href, data] of cards) assert.equal(href, data);
   assert.ok(js.includes('youtube-nocookie.com/embed/'));
@@ -64,8 +65,8 @@ test('the song cards are real links that play in place', () => {
 });
 
 test('the memorial page carries its own stylesheet, analytics and metadata', () => {
-  assert.match(html, /<link rel="stylesheet" href="base\.css\?v=[^"]+">/);
-  assert.ok(!html.includes('../style.css'), 'the home page stylesheet is a different design');
+  assert.deepEqual([...html.matchAll(/<link rel="stylesheet" href="([^"?]+)\?v=[^"]+">/g)].map((m) => m[1]), ['memorial.css']);
+  assert.ok(!/fonts\.g(oogleapis|static)\.com|i\.ytimg\.com/.test(html), 'the typeface and pictures are served from here');
   assert.ok(html.includes("gtag('config', 'G-TB4NQVQ8VZ')"));
   for (const event of ['generate_lead', 'messenger_click', 'callback_click', 'sms_click', 'tel_click', 'song_play']) {
     assert.ok(js.includes(`'${event}'`), `missing ${event}`);
@@ -77,4 +78,15 @@ test('the memorial page carries its own stylesheet, analytics and metadata', () 
   assert.ok(read('sitemap.xml').includes('https://heartstringswv.com/memorial/'));
   /* The main page's memorial band leads here. */
   assert.match(home, /<a class="last" href="memorial\/">more about memorial songs/);
+});
+
+/* The quiet half of the home page's design: the share card's colours, regular
+   weights, and nothing too small for older eyes. */
+test('the memorial page stays quiet and readable', () => {
+  const css = read('memorial/memorial.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.ok(css.includes('--quiet:#10201d; --ink:#dfe9e4'), 'the same pair as the home page section and the share card');
+  for (const [, size] of css.matchAll(/font-size:(?:clamp\()?([\d.]+)rem/g)) assert.ok(+size >= 1, `${size}rem is too small`);
+  for (const [, weight] of css.replace(/@font-face\{[^}]*\}/g, '').matchAll(/font-weight:(\d+)/g)) assert.ok(+weight <= 600, `${weight} is too heavy for this page`);
+  assert.ok(!/@keyframes|animation:/.test(css), 'no motion here');
+  assert.ok(!/★/.test(body), 'no stars beside a family’s words');
 });

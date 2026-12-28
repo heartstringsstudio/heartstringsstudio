@@ -1,6 +1,6 @@
 /* Heartstrings Studio home page: "Somebody's Name" (December 2026).
    One typeface (Besley), one person per block, one colour per person.
-   The memorial page has its own stylesheet, memorial/base.css. */
+   The memorial page has its own stylesheet, memorial/memorial.css. */
 @font-face{font-family:Besley;src:url(assets/fonts/besley.woff2) format("woff2");font-weight:400 900;font-display:swap}
 @font-face{font-family:BesleyFallback;src:local("Georgia Bold"),local("Georgia");size-adjust:112%}
 

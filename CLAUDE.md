@@ -48,8 +48,8 @@
   reload the HTML but reuse cached subresources. This bit the mobile hero
   eyebrow fix (`#113`), which looked broken on the live site until `#114` bumped
   the number. Use a short descriptive suffix, e.g. `?v=5-pricing`.
-  Bump `script.js?v=`, and the memorial page's `base.css?v=` and
-  `memorial.css?v=`, the same way whenever those files change.
+  Bump `script.js?v=`, and the memorial page's `memorial.css?v=` and
+  `memorial.js?v=`, the same way whenever those files change.
 
 ## The home page: "Somebody's Name" (December 2026)
 
@@ -63,8 +63,8 @@ version of the old design is commit `14a59b1`.
   With scripts off, songs are plain YouTube links and every contact link works.
 - `script.js` only adds the in-page player, the name fitting, the "Who's
   yours?" box, the pinned phone bar and the Analytics events.
-- `style.css` is this page's alone. The memorial page still wears the older
-  walnut/amber look from its own `memorial/base.css`.
+- `style.css` is this page's alone. The memorial page has its own quieter
+  stylesheet, `memorial/memorial.css`.
 - **One typeface, Besley**, served from `assets/fonts/` (its licence sits
   beside it). No Google Fonts request. Nothing is set below 16px; a test
   checks it.
@@ -166,8 +166,8 @@ don't add pictures to the hero, "Who's yours?", the reviews or the closing.
 
 - `assets/`: `tim-hero.webp` (the portrait in About), `tim-face.webp` (the
   small round one at the top), `tim.jpeg` (the source of both), `studio.webp`
-  (second share image and search data), `porch.webp` (memorial page, and the
-  jukebox loads it by address), `logo.png`. The root `logo.png` and `favicon.png` are still used by
+  (second share image and search data), `porch.webp` (not used here any more, but
+  the jukebox loads it by address, so don't delete it), `logo.png`. The root `logo.png` and `favicon.png` are still used by
   `404.html` and `keepsake-builder.html`, so don't delete them. `assets/logo.png` is the tab icon.
   `assets/share-card.jpg` (home) and `assets/share-card-memorial.jpg` (memorial
   page) are the 1200×630 cards a shared link shows. `banner.jpeg` no longer serves this page
@@ -179,39 +179,44 @@ don't add pictures to the hero, "Who's yours?", the reviews or the closing.
   `timphoto-new.jpeg` and
   `timphoto-avatar.jpg` are unused.
 
-## The memorial page (`memorial/`, November 2026)
+## The memorial page (`memorial/`, redesigned 28 December 2026)
 
-**It still has the November look** (walnut/amber, Libre Caslon Display, DM
-Sans) while the home page has moved on. Bringing it into the new design, more
-quietly, is the next planned phase.
+`https://heartstringswv.com/memorial/` is the page to link from memorial posts:
+a grieving visitor lands on something that speaks only to them. It is the home
+page's memorial section given a page of its own, and it matches its share card.
+The owner asked for less bold, more serene and more comforting. The November
+walnut/amber version is in git at `e799811`.
 
-`https://heartstringswv.com/memorial/` is the
-page to link from memorial posts: a grieving visitor lands on something that
-speaks only to them. About 4.6 phone screens.
-
-- **Files:** `memorial/index.html`, `memorial/memorial.css` (only what is the
-  page's own), `memorial/base.css` (the previous home page stylesheet, kept
-  whole so this page looks the same until it gets its own redesign), and
-  `memorial/memorial.js` (the in-place player and the contact tracking).
-  `script.js` is not loaded there; it is tied to the home page's markup.
-- **Order:** quiet type-only opening ("A song for someone you love and
-  miss."), three songs, three steps, two reviews, the price, closing. Wide
-  screens show the dusk porch beside the opening; phones do not load it.
+- **The idea: one dusk-green evening, top to bottom.** Ground `#10201d`, words
+  `#dfe9e4`, second voice `#b7cac2`. **The only warm colour is light:** the
+  window on the hill, the lantern, the play marks and the Message me button
+  (`--light`, `#ecc88f`). Don't use it for headings or words.
+- **Quiet on purpose:** Besley at 400 to 600 only, centred, no wide names, no
+  boxes or cards, no eyebrow labels, no stars, no motion, no pinned bar.
+  Nothing below 16px. Tests check the weights, the sizes and the motion.
+- **Files:** `memorial/index.html`, `memorial/memorial.css` (the whole
+  stylesheet; the old `base.css` is gone) and `memorial/memorial.js` (the
+  in-place player and the contact tracking). The home page's `style.css` and
+  `script.js` are not loaded there. Bump `?v=` when either file changes.
+- **Order:** opening with the dusk hills along its foot, three songs, three
+  steps, two reviews, the price, and the closing with the lantern.
 - **Promise line:** "Ready in 24 hours · $150 flat · Never a rush fee". The
   page never prices rush and never mentions 48–72 hours; a test checks both.
-- **Same commission path** as the home page: Message me, text/call under it,
-  Book a callback as the outlined button. **No pinned bar** and no extra
-  motion, on purpose: the page is short and the tone is quiet.
+- **Same commission path** as the home page: Message me, Book a callback as the
+  outlined button, and text/call under them.
 - **Songs** are three real `youtu.be` links (so they work with scripts off)
   that `memorial.js` upgrades to the in-place nocookie player. Pick memorial
-  or celebration-of-life songs only. Covers are never cropped.
-- The home page's memorial band links here ("more about memorial songs").
+  or celebration-of-life songs only. Pictures are the 400×400 ones in
+  `assets/wall/`, cropped so no lettering shows; `still-here.webp` is for this
+  page alone.
+- The home page's memorial section links here ("more about memorial songs").
   The page is in `sitemap.xml`.
 - Leads from it carry `placement` `memorial_hero`, `memorial_closing` or
-  `memorial_page`.
-- **The closing picture is a lit lantern on porch steps** (`memorial-lantern-wide.webp`,
-  and `-tall` for phones, where it sits below the words). The opening keeps the
-  dusk porch. `memorial.css` sets both, over `base.css`.
+  `memorial_page`. These come from the `.mem-hero` and `.closing` classes, so
+  keep those names.
+- **Pictures:** the opening uses the home page's `memorial-dusk-*` files and the
+  closing uses `memorial-lantern-*`; the `-tall` ones are for phones. On both,
+  bottom padding keeps the words above the picture.
 - Its hours line ("I take calls every day, 8 to noon and 4 to 6 Eastern")
   has to change with the home page's when the owner's schedule changes.
 
@@ -273,7 +278,7 @@ studio was one line in the footer.
 `404.html`, `keepsake-builder.html` and `keepsaketemplate.html` were on the
 retired rose/charcoal palette (`--rose:#c0455a`, Cormorant Garamond + Lato)
 until September 2026. They now carry the same walnut/amber system as
-`memorial/base.css`, the jukebox and the Story Room. The **light-ground** half of that
+the jukebox and the Story Room. The **light-ground** half of that
 system — these pages sit on cream, not on the dark hero ground:
 
 | Role | Value | Was |
