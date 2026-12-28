@@ -166,8 +166,8 @@ don't add pictures to the hero, "Who's yours?", the reviews or the closing.
 
 - `assets/`: `tim-hero.webp` (the portrait in About), `tim-face.webp` (the
   small round one at the top), `tim.jpeg` (the source of both), `studio.webp`
-  (second share image and search data), `porch.webp` (not used here any more, but
-  the jukebox loads it by address, so don't delete it), `logo.png`. The root `logo.png` and `favicon.png` are still used by
+  (second share image and search data), `porch.webp` (no page here or the
+  jukebox uses it since December 2026), `logo.png`. The root `logo.png` and `favicon.png` are still used by
   `404.html` and `keepsake-builder.html`, so don't delete them. `assets/logo.png` is the tab icon.
   `assets/share-card.jpg` (home) and `assets/share-card-memorial.jpg` (memorial
   page) are the 1200×630 cards a shared link shows. `banner.jpeg` no longer serves this page
@@ -209,6 +209,8 @@ walnut/amber version is in git at `e799811`.
   or celebration-of-life songs only. Pictures are the 400×400 ones in
   `assets/wall/`, cropped so no lettering shows; `still-here.webp` is for this
   page alone.
+- "More memorial songs in the jukebox" goes to `/jukebox/#memorial`, which opens
+  the jukebox on its quiet green memorial list. Keep the `#memorial`.
 - The home page's memorial section links here ("more about memorial songs").
   The page is in `sitemap.xml`.
 - Leads from it carry `placement` `memorial_hero`, `memorial_closing` or
@@ -277,8 +279,8 @@ studio was one line in the footer.
 
 `404.html`, `keepsake-builder.html` and `keepsaketemplate.html` were on the
 retired rose/charcoal palette (`--rose:#c0455a`, Cormorant Garamond + Lato)
-until September 2026. They now carry the same walnut/amber system as
-the jukebox and the Story Room. The **light-ground** half of that
+until September 2026. They now carry the walnut/amber system the
+Story Room also uses. (The jukebox moved to the home page's design in December 2026.) The **light-ground** half of that
 system — these pages sit on cream, not on the dark hero ground:
 
 | Role | Value | Was |

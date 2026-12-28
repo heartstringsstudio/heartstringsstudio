@@ -59,6 +59,8 @@ test('the song cards are real links that play in place', () => {
   for (const [, href, data] of cards) assert.equal(href, data);
   assert.ok(js.includes('youtube-nocookie.com/embed/'));
   assert.ok(!/<iframe/.test(html), 'no iframe until someone presses play');
+  /* Straight to the jukebox's quiet memorial list, never its loud opening. */
+  assert.ok(body.includes('<a href="https://heartstringsstudio.github.io/jukebox/#memorial">More memorial songs in the jukebox</a>'));
   for (const img of body.matchAll(/<img src="\.\.\/(assets\/[^"?]+)/g)) {
     assert.ok(fs.existsSync(path.join(root, img[1])), `${img[1]} is missing`);
   }
