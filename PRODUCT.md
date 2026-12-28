@@ -59,7 +59,10 @@ reinterpret or expand them:
 - **Home page design:** "Somebody's Name" (chosen December 2026). Real
   people's names as wide as the page, one colour pair per person, one typeface
   (Besley), almost no motion. See CLAUDE.md for the palette and rules.
-- **Memorial, 404 and keepsake pages** still use the walnut/amber system with
+- **Memorial page:** the quiet half of the same design. Besley at regular
+  weights on dusk green, matching its share card; the only warm colour is
+  light. See CLAUDE.md.
+- **404 and keepsake pages** still use the walnut/amber system with
   Libre Caslon Display, DM Sans and Georgia. Delivered keepsakes never change.
 - **Cache busting:** bump the `?v=` on the `style.css` link (and on any logo
   URL) whenever that file changes.

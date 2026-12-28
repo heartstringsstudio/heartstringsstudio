@@ -1,4 +1,4 @@
-/* The memorial page's song cards are real YouTube links, so they work with
+/* The memorial page's songs are real YouTube links, so they work with
    scripts off. With scripts on, a tap plays the song in place in the
    nocookie player instead: one at a time, built only on request, with the
    YouTube link kept beside the Close button for slow connections. */
@@ -51,7 +51,7 @@
       const close = document.createElement('button');
       close.type = 'button';
       close.className = 'stop-btn';
-      close.textContent = '✕ Close';
+      close.textContent = 'Close';
       close.setAttribute('aria-label', 'Stop playing “' + title + '”');
       close.addEventListener('click', () => stop(true));
       bar.append(name, out, close);
