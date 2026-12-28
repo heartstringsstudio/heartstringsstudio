@@ -71,7 +71,9 @@ test('the memorial page carries its own stylesheet, analytics and metadata', () 
     assert.ok(js.includes(`'${event}'`), `missing ${event}`);
   }
   assert.ok(html.includes('<link rel="canonical" href="https://heartstringswv.com/memorial/">'));
-  assert.match(html, /<meta property="og:image" content="[^"]*assets\/share-card\.jpg/);
+  /* Its own quiet card, never the home page's loud one. */
+  assert.match(html, /<meta property="og:image" content="[^"]*assets\/share-card-memorial\.jpg/);
+  assert.match(html, /<meta name="twitter:image" content="[^"]*assets\/share-card-memorial\.jpg/);
   assert.ok(read('sitemap.xml').includes('https://heartstringswv.com/memorial/'));
   /* The main page's memorial band leads here. */
   assert.match(home, /<a class="last" href="memorial\/">more about memorial songs/);
